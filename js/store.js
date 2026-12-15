@@ -372,18 +372,33 @@
     document.body.classList.add('overlay-open');
   }
 
+  let lastBagCount = null;
+  let lastWishCount = null;
+
+  function triggerBadgePop(badge) {
+    badge.classList.remove('is-popping');
+    void badge.offsetWidth;
+    badge.classList.add('is-popping');
+  }
+
   function renderBadges() {
     const bagCount = store.getBagCount();
     const wishCount = store.getWishlist().length;
+    const bagIncreased = lastBagCount !== null && bagCount > lastBagCount;
+    const wishIncreased = lastWishCount !== null && wishCount > lastWishCount;
+    lastBagCount = bagCount;
+    lastWishCount = wishCount;
 
     document.querySelectorAll('[data-bag-badge]').forEach(function (badge) {
       badge.textContent = String(bagCount);
       badge.classList.toggle('is-empty', bagCount === 0);
+      if (bagIncreased) triggerBadgePop(badge);
     });
 
     document.querySelectorAll('[data-wish-badge]').forEach(function (badge) {
       badge.textContent = String(wishCount);
       badge.classList.toggle('is-empty', wishCount === 0);
+      if (wishIncreased) triggerBadgePop(badge);
     });
 
     // Update wishlist toggle buttons on rendered cards
@@ -764,7 +779,21 @@
 
     observeReveals: function (root) {
       const scope = root || document;
-      const targets = scope.querySelectorAll('[data-reveal]:not(.is-visible)');
+      const staggerContainers = [];
+      if (scope.matches && scope.matches('[data-stagger], .grid')) {
+        staggerContainers.push(scope);
+      }
+      scope.querySelectorAll('[data-stagger], .grid').forEach(function (c) {
+        staggerContainers.push(c);
+      });
+      staggerContainers.forEach(function (container) {
+        const items = container.querySelectorAll('[data-reveal]:not(.is-visible)');
+        items.forEach(function (item, idx) {
+          item.style.setProperty('--reveal-delay', Math.min(idx * 65, 390) + 'ms');
+        });
+      });
+
+      const targets = scope.querySelectorAll('[data-reveal]:not(.is-visible), [data-reveal-media]:not(.is-visible)');
       if (!targets.length) return;
 
       const reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;

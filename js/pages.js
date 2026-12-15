@@ -246,7 +246,13 @@
           printCards.forEach(function (c) { c.style.transform = ''; });
           return;
         }
-        maxTranslate = Math.max(0, track.scrollWidth - clothesline.clientWidth);
+        const lastCard = printCards[printCards.length - 1];
+        const trackStyles = global.getComputedStyle(track);
+        const padRight = parseFloat(trackStyles.paddingRight) || 24;
+        const exactTrackEnd = lastCard
+          ? Math.ceil(lastCard.offsetLeft + lastCard.offsetWidth + padRight)
+          : track.scrollWidth;
+        maxTranslate = Math.max(0, exactTrackEnd - clothesline.clientWidth);
         world.style.height = (global.innerHeight + maxTranslate) + 'px';
       };
 
@@ -282,7 +288,7 @@
         const rect = world.getBoundingClientRect();
         const totalTravel = Math.max(1, world.offsetHeight - global.innerHeight);
         const p = Math.max(0, Math.min(1, -rect.top / totalTravel));
-        const tx = Math.round(p * maxTranslate);
+        const tx = Math.max(0, Math.min(maxTranslate, Math.round(p * maxTranslate)));
 
         track.style.transform = 'translate3d(' + (-tx) + 'px,0,0)';
         if (barFill) barFill.style.transform = 'scaleX(' + p.toFixed(3) + ')';
@@ -367,6 +373,16 @@
         measureRunway();
         updateGalleryScroll();
       });
+      global.addEventListener('load', function () {
+        measureRunway();
+        updateGalleryScroll();
+      });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          measureRunway();
+          updateGalleryScroll();
+        });
+      }
 
       measureRunway();
       updateGalleryScroll();
@@ -1095,8 +1111,61 @@
 
     const form = document.getElementById('contact-form');
     const confirmBox = document.getElementById('contact-confirmation');
+    const formCard = document.getElementById('concierge-form-card');
     if (form && confirmBox) {
       if (VELORA.ui.enhanceSelects) VELORA.ui.enhanceSelects(form);
+
+      const syncTopicUI = function (topicValue) {
+        if (!topicValue) return;
+        if (form.topic && form.topic.value !== topicValue) {
+          form.topic.value = topicValue;
+          if (VELORA.ui.refreshSelect) VELORA.ui.refreshSelect(form.topic);
+        }
+        document.querySelectorAll('.topic-chip[data-topic-chip]').forEach(function (chip) {
+          chip.classList.toggle('is-active', chip.getAttribute('data-topic-chip') === topicValue);
+        });
+        document.querySelectorAll('.concierge-pillar[data-select-topic]').forEach(function (pillar) {
+          pillar.classList.toggle('is-active', pillar.getAttribute('data-select-topic') === topicValue);
+        });
+      };
+
+      if (form.topic) {
+        form.topic.addEventListener('change', function () {
+          syncTopicUI(form.topic.value);
+        });
+        syncTopicUI(form.topic.value);
+      }
+
+      document.querySelectorAll('.topic-chip[data-topic-chip]').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          syncTopicUI(chip.getAttribute('data-topic-chip'));
+        });
+      });
+
+      document.querySelectorAll('.concierge-pillar[data-select-topic]').forEach(function (pillar) {
+        pillar.addEventListener('click', function () {
+          const val = pillar.getAttribute('data-select-topic');
+          confirmBox.hidden = true;
+          form.hidden = false;
+          syncTopicUI(val);
+          if (formCard) {
+            formCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          if (form.subject && !form.subject.value.trim()) {
+            form.subject.focus({ preventScroll: true });
+          }
+        });
+      });
+
+      form.addEventListener('reset', function () {
+        setTimeout(function () {
+          if (form.topic && form.topic.options.length) {
+            syncTopicUI(form.topic.options[0].value);
+          }
+          if (charCount) charCount.textContent = '0 / 500';
+        }, 0);
+      });
+
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         const name = form.name.value.trim();
@@ -1131,7 +1200,7 @@
 
         document.getElementById('contact-new-msg')?.addEventListener('click', function () {
           form.reset();
-          if (VELORA.ui.refreshSelect && form.topic) VELORA.ui.refreshSelect(form.topic);
+          if (form.topic && form.topic.options.length) syncTopicUI(form.topic.options[0].value);
           if (charCount) charCount.textContent = '0 / 500';
           confirmBox.hidden = true;
           form.hidden = false;
