@@ -188,8 +188,6 @@
     const track = document.getElementById('collection-track');
     const clothesline = document.getElementById('collection-clothesline');
     const barFill = document.getElementById('collection-bar-fill');
-    const prevBtn = document.getElementById('gallery-prev');
-    const nextBtn = document.getElementById('gallery-next');
     if (world && track && clothesline) {
       const galleryIds = [
         'winter-coat',
@@ -343,22 +341,6 @@
         }
       }, true);
 
-      // Prev / Next arrow controls
-      const stepGallery = function (dir) {
-        if (isDesktopPinned()) {
-          const rect = world.getBoundingClientRect();
-          const worldTop = (global.scrollY || 0) + rect.top;
-          const totalTravel = Math.max(1, world.offsetHeight - global.innerHeight);
-          const targetY = Math.max(worldTop, Math.min(worldTop + totalTravel, (global.scrollY || 0) + dir * 380));
-          global.scrollTo({ top: targetY, behavior: 'smooth' });
-        } else {
-          clothesline.scrollBy({ left: dir * 290, behavior: 'smooth' });
-        }
-      };
-
-      if (prevBtn) prevBtn.addEventListener('click', function () { stepGallery(-1); });
-      if (nextBtn) nextBtn.addEventListener('click', function () { stepGallery(1); });
-
       clothesline.addEventListener('scroll', function () {
         if (!isDesktopPinned() && barFill) {
           const maxMob = Math.max(1, clothesline.scrollWidth - clothesline.clientWidth);
@@ -397,6 +379,25 @@
     const catalog = document.getElementById('shop-catalog');
     const stickyBar = document.getElementById('sticky-bag-bar');
     if (!toolbar || !catalog) return;
+
+    // Dock VELORA nav and Shop toolbar seamlessly together when scrolled down
+    const pagehead = document.querySelector('.pagehead');
+    if (pagehead) {
+      let dockTicking = false;
+      const syncShopDock = function () {
+        dockTicking = false;
+        const navH = global.innerWidth <= 740 ? 54 : 60;
+        const docked = pagehead.getBoundingClientRect().bottom <= navH + 8;
+        document.body.classList.toggle('is-shop-docked', docked);
+      };
+      global.addEventListener('scroll', function () {
+        if (dockTicking) return;
+        dockTicking = true;
+        requestAnimationFrame(syncShopDock);
+      }, { passive: true });
+      global.addEventListener('resize', syncShopDock);
+      syncShopDock();
+    }
 
     const esc = getEsc();
 

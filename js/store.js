@@ -1269,11 +1269,50 @@
     }
   }
 
+  function initFooterPopup() {
+    const popupFooter = document.querySelector('footer[data-footer-popup]');
+    if (!popupFooter) return;
+
+    const popNow = function () {
+      popupFooter.classList.add('is-popped');
+    };
+
+    const reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || typeof IntersectionObserver === 'undefined') {
+      popNow();
+      return;
+    }
+
+    const checkVisible = function () {
+      if (popupFooter.classList.contains('is-popped')) return;
+      const rect = popupFooter.getBoundingClientRect();
+      if (rect.top <= global.innerHeight + 24) {
+        popNow();
+        global.removeEventListener('scroll', checkVisible);
+      }
+    };
+
+    const obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          popNow();
+          obs.disconnect();
+          global.removeEventListener('scroll', checkVisible);
+        }
+      });
+    }, { threshold: 0.04, rootMargin: '0px 0px -10px 0px' });
+
+    obs.observe(popupFooter);
+    global.addEventListener('scroll', checkVisible, { passive: true });
+    checkVisible();
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     ensureShellElements();
     bindGlobalEvents();
     renderBadges();
     ui.enhanceSelects(document);
     ui.observeReveals(document);
+    initFooterPopup();
   });
 })(window);
