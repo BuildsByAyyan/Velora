@@ -3,53 +3,230 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="VELORA - premium modern fashion for men and women.">
+<meta name="description" content="VELORA — Ethereal luxury fashion for men and women. Tailored outerwear, sculpted knitwear, and modern essentials.">
 <title>Home | VELORA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Sans:wght@400;500;600;700&family=Pinyon+Script&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<script defer src="js/products.js"></script>
+<script defer src="js/store.js"></script>
+<script defer src="js/pages.js"></script>
 </head>
-<body>
+<body data-page="home">
 <header class="nav">
-<a class="logo" href="index.html">VEL<span>O</span>RA</a>
-<input type="checkbox" id="menu" aria-label="Toggle menu">
-<label for="menu" class="burger">&#9776;</label>
-<nav><a href="index.html" aria-current="page">Home</a><a href="shop.html">Shop</a><a href="order.html">Order</a><a href="contact.html">Contact Us</a><a href="order.html">&#128717; Bag</a></nav>
+  <input type="checkbox" id="menu" class="nav-toggle" aria-label="Toggle menu">
+  <nav>
+    <a href="index.html" aria-current="page">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="order.html">Order</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <a class="logo" href="index.html">VEL<span>O</span>RA</a>
+  <div class="nav-actions">
+    <button type="button" class="nav-icon-btn" data-open-search aria-label="Search collection">&#128269; <span class="btn-text">Search</span></button>
+    <button type="button" class="nav-icon-btn" data-open-wishlist aria-label="Saved wishlist">&#9825; <span class="nav-badge is-empty" data-wish-badge>0</span></button>
+    <button type="button" class="nav-icon-btn nav-bag-cta" data-open-bag aria-label="Open shopping bag">&#128717; <span class="btn-text">Bag</span> <span class="nav-badge is-empty" data-bag-badge>0</span></button>
+    <label for="menu" class="burger" aria-label="Open navigation menu">&#9776;</label>
+  </div>
 </header>
-<section class="hero">
-<img src="images/hero/hero.jpg" alt="VELORA winter campaign featuring coats, dresses and jackets">
-<div><span class="eyebrow">Autumn / Winter 2026</span><h1>Dress with confidence. Live with style.</h1><p>VELORA brings modern, elegant fashion for men and women, made from premium fabric at fair prices.</p><a class="btn gold" href="shop.html">Shop Now</a><a class="btn light" href="shop.html#winter">Explore Collection</a></div>
+
+<!-- 1. Atmospheric Hero Stage (Text-Behind-Monolith + Nestled Floating Capsules) -->
+<section class="hero-stage">
+  <img class="hero-bg" src="images/editorial/hero-atmosphere.jpg" alt="Sunlit silk cloud horizon backdrop">
+  <div class="hero-dissolve" aria-hidden="true"></div>
+  <span class="orb orb-1" aria-hidden="true"></span>
+  <span class="orb orb-2" aria-hidden="true"></span>
+  <span class="orb orb-3" aria-hidden="true"></span>
+
+  <div class="hero-composition">
+    <div class="hero-display-behind">
+      <span class="hero-eyebrow-pill">Autumn / Winter &rsquo;26 Editorial</span>
+      <h1>TIMELESS. PURE.<span class="hero-script-line">Effortless.</span></h1>
+    </div>
+
+    <div class="hero-monolith" data-quick-view="winter-coat" role="button" tabindex="0" aria-label="Inspect Signature Camel Coat">
+      <img src="images/editorial/hero-coat-monolith.jpg" alt="Tailored Camel Cashmere Coat">
+      <div class="hero-monolith-tag">
+        <span>Signature Overcoat</span>
+        <span>PKR 12,990</span>
+      </div>
+    </div>
+
+    <div class="hero-float-card hero-float-left" data-quick-view="acc-bag" role="button" tabindex="0">
+      <img src="images/accessories/bag.jpg" alt="VELORA Structured Fashion Bag">
+      <div>
+        <span>Atelier Edit</span>
+        <strong>Fashion Bag</strong>
+        <small>PKR 4,990</small>
+      </div>
+    </div>
+
+    <div class="hero-float-card hero-float-right" data-quick-view="winter-jacket" role="button" tabindex="0">
+      <img src="images/winter/jacket.jpg" alt="VELORA Insulated Winter Jacket">
+      <div>
+        <span>Outerwear</span>
+        <strong>Winter Jacket</strong>
+        <small>PKR 8,990</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-bottom-bar">
+    <p class="hero-subcopy">Modern, sculpted silhouettes for men and women—tailored from combed cotton, fine lawn, and brushed wool blends at honest prices in PKR.</p>
+    <div class="hero-cta-row">
+      <a class="btn-pill-dark" href="shop.html">Shop Collection</a>
+      <a class="btn light" href="shop.html#winter">Winter Edit</a>
+    </div>
+  </div>
 </section>
-<section class="wrap split">
-<img src="images/branding/lifestyle.jpg" alt="VELORA lifestyle: camel coat and navy sweater">
-<div><span class="eyebrow" style="color:#9a8460">About the brand</span><h2>Timeless pieces, made to be lived in</h2><p>VELORA is a contemporary clothing label built on one idea: great style should feel as good as it looks. We design minimal, versatile garments that move from office to weekend without effort.</p>
-<ul><li>Quality: premium fabrics, carefully finished.</li><li>Comfort: soft, breathable, all-day fits.</li><li>Style: modern silhouettes in a refined palette.</li><li>Affordability: honest prices in PKR.</li></ul></div>
+
+<!-- 2. Philosophy Statement + Stacked Editorial Lookbook Deck -->
+<section class="philosophy-section">
+  <div class="phil-inner" data-reveal>
+    <div class="phil-statement">
+      RADICAL CRAFTSMANSHIP.<br>
+      <span class="phil-script">Crafted</span> FOR LIFE.
+    </div>
+
+    <div class="phil-grid">
+      <div class="phil-copy-col">
+        <span class="eyebrow">VELORA Studio Philosophy</span>
+        <p>Great style should feel effortless against the skin. We craft minimal, architectural garments that move seamlessly from crisp studio mornings to relaxed evenings—built with honest materials and enduring drape.</p>
+        <button type="button" class="pill-cta" id="philosophy-toggle" data-magnetic aria-expanded="false" aria-controls="philosophy-drawer">
+          <span>Our Philosophy</span>
+          <span class="pill-cta-circle" aria-hidden="true">&#8599;</span>
+        </button>
+
+        <div class="phil-pillars" id="philosophy-drawer" hidden>
+          <div class="phil-pillar"><strong>01. Combed &amp; Brushed</strong><span>220–420 GSM cotton, lawn &amp; wool blends.</span></div>
+          <div class="phil-pillar"><strong>02. Tailored Comfort</strong><span>Breathable fits built for all-day wear.</span></div>
+          <div class="phil-pillar"><strong>03. Refined Palette</strong><span>Camel, ivory, obsidian, olive &amp; wine.</span></div>
+          <div class="phil-pillar"><strong>04. Fair PKR Value</strong><span>Complimentary shipping over PKR 8,000.</span></div>
+        </div>
+      </div>
+
+      <div class="deck-stage">
+        <div class="editorial-deck" id="editorial-deck" role="button" tabindex="0" aria-label="Cycle editorial lookbook cards">
+          <div class="deck-card" data-pos="0" data-caption="01 / 03 — Brushed Wool &amp; Raw Silk">
+            <img src="images/editorial/fabric-atelier.jpg" alt="Draped camel wool and ivory silk fabrics">
+          </div>
+          <div class="deck-card" data-pos="1" data-caption="02 / 03 — Tailored Layering">
+            <img src="images/branding/lifestyle.jpg" alt="Camel coat and navy sweater editorial">
+          </div>
+          <div class="deck-card" data-pos="2" data-caption="03 / 03 — Evening Fluidity">
+            <img src="images/banners/formal.jpg" alt="VELORA formal silhouettes">
+          </div>
+        </div>
+        <div class="deck-controls">
+          <span class="deck-caption" id="deck-caption">01 / 03 — Brushed Wool &amp; Raw Silk</span>
+          <button type="button" class="text-link" id="deck-next-btn">Next Look &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
-<section class="alt"><div class="wrap"><h2>Featured Collections</h2><p class="sub">Find your look across our six signature collections.</p>
-<div class="grid tiles">
-<a class="tile" href="shop.html#men"><img src="images/banners/men.jpg" alt="Men's collection"><span>Men's Collection</span></a>
-<a class="tile" href="shop.html#women"><img src="images/banners/women.jpg" alt="Women's collection"><span>Women's Collection</span></a>
-<a class="tile" href="shop.html#men"><img src="images/banners/casual.jpg" alt="Casual wear"><span>Casual Wear</span></a>
-<a class="tile" href="shop.html#women"><img src="images/banners/formal.jpg" alt="Formal wear"><span>Formal Wear</span></a>
-<a class="tile" href="shop.html#winter"><img src="images/banners/winter.jpg" alt="Winter collection"><span>Winter Collection</span></a>
-<a class="tile" href="shop.html#accessories"><img src="images/banners/new.jpg" alt="New arrivals"><span>New Arrivals</span></a>
-</div></div></section>
-<section class="wrap"><h2>Trending Now</h2><p class="sub">Our customers' most-loved pieces this season.</p>
-<div class="grid">
-<article class="card"><img src="images/winter/coat.jpg" alt="Coat - Winter Collection"><div><span class="cat">Winter Collection</span><h3>Coat</h3><p>Long tailored coat, statement of the season.</p><b>PKR 12,990</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Camel, Black</small><a class="btn" href="shop.html">View Product</a></div></article>
-<article class="card"><img src="images/winter/jacket.jpg" alt="Winter Jacket - Winter Collection"><div><span class="cat">Winter Collection</span><h3>Winter Jacket</h3><p>Insulated, wind-resistant outer layer.</p><b>PKR 8,990</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Olive, Black</small><a class="btn" href="shop.html">View Product</a></div></article>
-<article class="card"><img src="images/women/dress.jpg" alt="Dress - Women's Clothing"><div><span class="cat">Women's Clothing</span><h3>Dress</h3><p>Flowing A-line dress for evenings out.</p><b>PKR 5,490</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Wine, Black</small><a class="btn" href="shop.html">View Product</a></div></article>
-<article class="card"><img src="images/men/hoodie.jpg" alt="Hoodie - Men's Clothing"><div><span class="cat">Men's Clothing</span><h3>Hoodie</h3><p>Heavyweight fleece with kangaroo pocket.</p><b>PKR 4,490</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Grey, Black</small><a class="btn" href="shop.html">View Product</a></div></article>
-</div></section>
-<section class="dark"><div class="wrap"><h2>Why Choose Us</h2><p class="sub">Five promises behind every VELORA garment.</p>
-<div class="why"><div><b>01</b>Premium Fabric Quality</div><div><b>02</b>Modern Fashion Trends</div><div><b>03</b>Affordable Pricing</div><div><b>04</b>Comfortable Clothing</div><div><b>05</b>Customer Satisfaction</div></div></div></section>
-<section class="promo"><img src="images/banners/sale.jpg" alt="Seasonal sale banner"><div><span class="eyebrow">Limited time</span><h2>NEW SEASON. NEW STYLE. NEW YOU.</h2><a class="btn gold" href="shop.html">Shop the Collection</a></div></section>
+
+<!-- 3. Seamless Blush-to-Peach Split Garment Spotlight -->
+<section class="split-showcase" id="split-spotlight" data-reveal>
+  <div class="split-showcase-inner">
+    <div class="split-header">
+      <div>
+        <span class="eyebrow">Atelier Spotlight</span>
+        <h2>Signature Silhouettes</h2>
+      </div>
+      <div class="spotlight-pills" id="spotlight-pills"></div>
+    </div>
+    <div class="spotlight-stage" id="spotlight-stage"></div>
+    <div style="text-align:center;margin-top:8px">
+      <a href="shop.html" class="pill-cta" data-magnetic>
+        <span>See All Products</span>
+        <span class="pill-cta-circle" aria-hidden="true">&#8594;</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 4. "CHECKOUT our collection." 4-Column Rounded Studio Grid -->
+<section class="wrap" data-reveal>
+  <div class="collection-emblem" aria-hidden="true">V</div>
+  <h2 class="mixed-heading">CHECKOUT <em>our collection.</em></h2>
+  <p class="sub">Our most-requested silhouettes of the season. Tap any card for Quick View, fabric details &amp; size guide.</p>
+
+  <div class="category-pill-strip">
+    <a class="category-pill-link" href="shop.html#men">Men&rsquo;s (8)</a>
+    <a class="category-pill-link" href="shop.html#women">Women&rsquo;s (8)</a>
+    <a class="category-pill-link" href="shop.html#winter">Winter (6)</a>
+    <a class="category-pill-link" href="shop.html#accessories">Accessories (5)</a>
+  </div>
+
+  <div class="grid" id="trending-grid"></div>
+</section>
+
+<!-- 5. Sunset Architectural Pedestal & Frosted Glassmorphic OS-Window Showcase -->
+<section class="pedestal-stage" data-reveal>
+  <img class="pedestal-bg" src="images/editorial/pedestal-stage.jpg" alt="VELORA sunlit travertine and blush architectural display stage" loading="lazy">
+  <div class="pedestal-overlay" aria-hidden="true"></div>
+
+  <div class="pedestal-inner">
+    <div class="pedestal-copy">
+      <span class="eyebrow">Curated Edit &bull; Studio View</span>
+      <h2>Designed to elevate every detail.</h2>
+      <p>Browse featured studio pieces inside our interactive frosted showcase—inspect fabrics, select your size, or add straight to bag.</p>
+    </div>
+
+    <div id="glass-window-showcase"></div>
+  </div>
+</section>
+
+<!-- 6. Editorial Promo Banner -->
+<section class="promo">
+  <img src="images/banners/sale.jpg" alt="Seasonal collection banner" loading="lazy">
+  <div data-reveal>
+    <span class="eyebrow" style="color:var(--peach)">Limited time privilege</span>
+    <h2>NEW SEASON. NEW STYLE. NEW YOU.</h2>
+    <div class="promo-code-row">
+      <span>Enjoy 10% off your first order with</span>
+      <button type="button" class="promo-chip" data-copy-promo="VELORA10" title="Click to copy &amp; apply code">VELORA10</button>
+    </div>
+    <a class="btn gold" href="shop.html">Shop the Collection</a>
+  </div>
+</section>
+
 <footer>
-<div class="wrap">
-<div><a class="logo" href="index.html" style="font-size:1.4rem;color:#fff">VEL<span>O</span>RA</a><p style="margin-top:12px">Modern, elegant clothing made with premium fabric, designed for comfort and confidence.</p></div>
-<div><h4>Quick Links</h4><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="order.html">Order</a><a href="contact.html">Contact Us</a></div>
-<div><h4>Support</h4><a href="contact.html#faq">FAQs</a><a href="order.html#how">How to Order</a><a href="contact.html">Contact Form</a></div>
-<div><h4>Contact</h4><p>f260007@cfd.nu.edu.pk<br>+92 3116683399<br>Loony Wala, Faisalabad, Pakistan</p><div class="social" style="margin-top:12px"><a href="https://www.instagram.com/" target="_blank" rel="noopener" title="Instagram">IG</a><a href="https://www.facebook.com/" target="_blank" rel="noopener" title="Facebook">FB</a></div></div>
-<p class="copy">&copy; 2026 VELORA Studio . All rights reserved.</p>
-</div>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="index.html" style="font-size:1.45rem;color:#fff;justify-self:start">VEL<span style="color:var(--peach)">O</span>RA</a>
+      <p style="margin-top:12px">Modern, sculpted clothing made with premium fabric, designed for comfort and confidence.</p>
+      <form class="footer-newsletter" aria-label="VIP Newsletter signup">
+        <input type="email" placeholder="Join VELORA Privé (email)" aria-label="Email address" required>
+        <button type="submit" class="btn gold btn-sm">Join</button>
+      </form>
+      <p class="newsletter-note">Unlock early access &amp; 10% off your first order.</p>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="order.html">Order</a>
+      <a href="contact.html">Contact Us</a>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <a href="contact.html#faq">FAQs</a>
+      <a href="order.html#how">How to Order</a>
+      <a href="contact.html">Contact Form</a>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>f260007@cfd.nu.edu.pk<br>+92 3116683399<br>Loony Wala, Faisalabad, Pakistan</p>
+      <div class="social" style="margin-top:12px">
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener" title="Instagram">IG</a>
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener" title="Facebook">FB</a>
+      </div>
+    </div>
+    <p class="copy">&copy; 2026 VELORA Studio. All rights reserved.</p>
+  </div>
 </footer>
 </body>
 </html>

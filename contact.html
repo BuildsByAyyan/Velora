@@ -3,37 +3,162 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="VELORA - premium modern fashion for men and women.">
+<meta name="description" content="Contact VELORA Studio — Faisalabad flagship location, customer support, and FAQs.">
 <title>Contact Us | VELORA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Sans:wght@400;500;600;700&family=Pinyon+Script&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<script defer src="js/products.js"></script>
+<script defer src="js/store.js"></script>
+<script defer src="js/pages.js"></script>
 </head>
-<body>
+<body data-page="contact">
 <header class="nav">
-<a class="logo" href="index.html">VEL<span>O</span>RA</a>
-<input type="checkbox" id="menu" aria-label="Toggle menu">
-<label for="menu" class="burger">&#9776;</label>
-<nav><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="order.html">Order</a><a href="contact.html" aria-current="page">Contact Us</a><a href="order.html">&#128717; Bag</a></nav>
+  <input type="checkbox" id="menu" class="nav-toggle" aria-label="Toggle menu">
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="order.html">Order</a>
+    <a href="contact.html" aria-current="page">Contact</a>
+  </nav>
+  <a class="logo" href="index.html">VEL<span>O</span>RA</a>
+  <div class="nav-actions">
+    <button type="button" class="nav-icon-btn" data-open-search aria-label="Search collection">&#128269; <span class="btn-text">Search</span></button>
+    <button type="button" class="nav-icon-btn" data-open-wishlist aria-label="Saved wishlist">&#9825; <span class="nav-badge is-empty" data-wish-badge>0</span></button>
+    <button type="button" class="nav-icon-btn nav-bag-cta" data-open-bag aria-label="Open shopping bag">&#128717; <span class="btn-text">Bag</span> <span class="nav-badge is-empty" data-bag-badge>0</span></button>
+    <label for="menu" class="burger" aria-label="Open navigation menu">&#9776;</label>
+  </div>
 </header>
-<section class="pagehead"><h1>Contact Us</h1><p>We would love to hear from you.</p></section>
-<section class="wrap"><div class="info"><div><b>Email</b>f260007@cfd.nu.edu.pk</div><div><b>Customer Support</b>+92 3116683399</div><div><b>Address</b>Loony Wala, Faisalabad, Pakistan</div><div><b>Working Hours</b>Mon&ndash;Sat, 10am&ndash;8pm</div></div>
-<div class="layout"><form class="panel" action="mailto:f260007@cfd.nu.edu.pk" method="post" enctype="text/plain"><h3>Send a Message</h3>
-<div class="row"><label>Full Name<input type="text" name="name" required placeholder="Your full name"></label><label>Email Address<input type="email" name="email" required placeholder="you@gmail.com"></label></div>
-<label>Subject<input type="text" name="subject" required placeholder="How can we help?"></label>
-<label>Message<textarea name="message" rows="6" required minlength="10" placeholder="Write your message"></textarea></label>
-<div class="btns"><button class="btn" type="submit">Send Message</button><button class="btn light" style="color:var(--k);border-color:var(--k)" type="reset">Reset</button></div></form>
-<div><div class="panel" style="margin:0 0 24px"><h3>Follow VELORA</h3><div class="social" style="color:var(--k)"><a href="https://www.instagram.com/" target="_blank" rel="noopener" title="Instagram">IG</a><a href="https://www.facebook.com/" target="_blank" rel="noopener" title="Facebook">FB</a><a href="https://www.pinterest.com/" target="_blank" rel="noopener" title="Pinterest">PI</a><a href="https://www.tiktok.com/" target="_blank" rel="noopener" title="TikTok">TT</a></div></div>
-<div class("panel" id="faq" style("margin:0"><h3>Customer Support</h3>
-<details open><summary>How long does delivery take?</summary><p>Usually 3&ndash;5 working days across Pakistan.</p></details>
-<details><summary>Can I exchange a product?</summary><p>Yes, within 7 days if unworn with tags attached.</p></details>
-<details><summary>Which payment methods are accepted?</summary><p>Cash on delivery is available for all cities.</p></details></div></div></div></section>
+
+<section class="pagehead">
+  <h1>Contact Us</h1>
+  <p>We would love to hear from you.</p>
+</section>
+
+<section class="wrap">
+  <div class="info">
+    <div class="info-card" data-copy-text="f260007@cfd.nu.edu.pk" role="button" tabindex="0">
+      <b>Email</b>
+      f260007@cfd.nu.edu.pk
+      <small>Tap to copy</small>
+    </div>
+    <div class="info-card" data-copy-text="+92 3116683399" role="button" tabindex="0">
+      <b>Customer Support</b>
+      +92 3116683399
+      <small>Tap to copy</small>
+    </div>
+    <div class="info-card">
+      <b>Address</b>
+      Loony Wala, Faisalabad, Pakistan
+    </div>
+    <div class="info-card">
+      <b>Working Hours</b>
+      Mon&ndash;Sat, 10am&ndash;8pm
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <h3>Send a Message</h3>
+      <div id="contact-confirmation" hidden></div>
+      <form id="contact-form" novalidate>
+        <div class="row">
+          <label>Full Name
+            <input type="text" name="name" required placeholder="Your full name">
+          </label>
+          <label>Email Address
+            <input type="email" name="email" required placeholder="you@gmail.com">
+          </label>
+        </div>
+        <div class="row">
+          <label>Inquiry Topic
+            <select name="topic">
+              <option>Order &amp; Delivery Status</option>
+              <option>Sizing &amp; Fit Advice</option>
+              <option>Exchange &amp; Returns</option>
+              <option>General Inquiry</option>
+            </select>
+          </label>
+          <label>Subject
+            <input type="text" name="subject" required placeholder="How can we help?">
+          </label>
+        </div>
+        <label>
+          <span class="char-row"><span>Message</span><span class="char-count" id="contact-char-count">0 / 500</span></span>
+          <textarea id="contact-message" name="message" rows="6" required minlength="10" maxlength="500" placeholder="Write your message"></textarea>
+        </label>
+        <div class="btns">
+          <button class="btn gold" type="submit">Send Message</button>
+          <button class="btn outline-dark" type="reset">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <div>
+      <div class="panel" style="margin:0 0 24px">
+        <h3>Follow VELORA</h3>
+        <div class="social" style="color:var(--plum)">
+          <a href="https://www.instagram.com/" target="_blank" rel="noopener" title="Instagram">IG</a>
+          <a href="https://www.facebook.com/" target="_blank" rel="noopener" title="Facebook">FB</a>
+          <a href="https://www.pinterest.com/" target="_blank" rel="noopener" title="Pinterest">PI</a>
+          <a href="https://www.tiktok.com/" target="_blank" rel="noopener" title="TikTok">TT</a>
+        </div>
+      </div>
+
+      <div class="panel" id="faq" style="margin:0">
+        <h3>Customer Support</h3>
+        <details open>
+          <summary>How long does delivery take?</summary>
+          <p>Usually 3&ndash;5 working days across Pakistan. Orders above PKR 8,000 qualify for complimentary express delivery.</p>
+        </details>
+        <details>
+          <summary>Can I exchange a product?</summary>
+          <p>Yes, within 7 days if unworn with original VELORA tags attached.</p>
+        </details>
+        <details>
+          <summary>Which payment methods are accepted?</summary>
+          <p>Cash on Delivery, Raast Bank Transfer, and JazzCash / EasyPaisa are available nationwide.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
 <footer>
-<div class="wrap">
-<div><a class="logo" href="index.html" style="font-size:1.4rem;color:#fff">VEL<span>O</span>RA</a><p style="margin-top:12px">Modern, elegant clothing made with premium fabric, designed for comfort and confidence.</p></div>
-<div><h4>Quick Links</h4><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="order.html">Order</a><a href="contact.html">Contact Us</a></div>
-<div><h4>Support</h4><a href="contact.html#faq">FAQs</a><a href="order.html#how">How to Order</a><a href="contact.html">Contact Form</a></div>
-<div><h4>Contact</h4><p>f260007@cfd.nu.edu.pk<br>+92 3116683399<br>Loony Wala, Faisalabad, Pakistan</p><div class="social" style="margin-top:12px"><a href="https://www.instagram.com/" target="_blank" rel="noopener" title="Instagram">IG</a><a href="https://www.facebook.com/" target="_blank" rel="noopener" title="Facebook">FB</a></div></div>
-<p class("copy")?>&copy; 2026 VELORA Studio . All rights reserved.</p>
-</div>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="index.html" style="font-size:1.45rem;color:#fff;justify-self:start">VEL<span style="color:var(--peach)">O</span>RA</a>
+      <p style="margin-top:12px">Modern, sculpted clothing made with premium fabric, designed for comfort and confidence.</p>
+      <form class="footer-newsletter" aria-label="VIP Newsletter signup">
+        <input type="email" placeholder="Join VELORA Privé (email)" aria-label="Email address" required>
+        <button type="submit" class="btn gold btn-sm">Join</button>
+      </form>
+      <p class="newsletter-note">Unlock early access &amp; 10% off your first order.</p>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="order.html">Order</a>
+      <a href="contact.html">Contact Us</a>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <a href="contact.html#faq">FAQs</a>
+      <a href="order.html#how">How to Order</a>
+      <a href="contact.html">Contact Form</a>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>f260007@cfd.nu.edu.pk<br>+92 3116683399<br>Loony Wala, Faisalabad, Pakistan</p>
+      <div class="social" style="margin-top:12px">
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener" title="Instagram">IG</a>
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener" title="Facebook">FB</a>
+      </div>
+    </div>
+    <p class="copy">&copy; 2026 VELORA Studio. All rights reserved.</p>
+  </div>
 </footer>
 </body>
 </html>

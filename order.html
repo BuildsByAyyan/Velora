@@ -3,47 +3,174 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="VELORA - premium modern fashion for men and women.">
+<meta name="description" content="Complete your VELORA order with live bag totals, promo codes, and instant confirmation.">
 <title>Order | VELORA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Sans:wght@400;500;600;700&family=Pinyon+Script&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<script defer src="js/products.js"></script>
+<script defer src="js/store.js"></script>
+<script defer src="js/pages.js"></script>
 </head>
-<body>
+<body data-page="order">
 <header class="nav">
-<a class="logo" href="index.html">VEL<span>O</span>RA</a>
-<input type="checkbox" id="menu" aria-label="Toggle menu">
-<label for="menu" class="burger">&#9776;</label>
-<nav><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="order.html" aria-current="page">Order</a><a href="contact.html">Contact Us</a><a href="order.html">&#128717; Bag</a></nav>
+  <input type="checkbox" id="menu" class="nav-toggle" aria-label="Toggle menu">
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="order.html" aria-current="page">Order</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <a class="logo" href="index.html">VEL<span>O</span>RA</a>
+  <div class="nav-actions">
+    <button type="button" class="nav-icon-btn" data-open-search aria-label="Search collection">&#128269; <span class="btn-text">Search</span></button>
+    <button type="button" class="nav-icon-btn" data-open-wishlist aria-label="Saved wishlist">&#9825; <span class="nav-badge is-empty" data-wish-badge>0</span></button>
+    <button type="button" class="nav-icon-btn nav-bag-cta" data-open-bag aria-label="Open shopping bag">&#128717; <span class="btn-text">Bag</span> <span class="nav-badge is-empty" data-bag-badge>0</span></button>
+    <label for="menu" class="burger" aria-label="Open navigation menu">&#9776;</label>
+  </div>
 </header>
-<section class="pagehead"><h1>Place Your Order</h1><p>Fill in your details and we will confirm your order by phone or email.</p></section>
-<section class="wrap layout">
-<form class="panel" action="mailto:orders@velora.example" method="post" enctype="text/plain">
-<h3>Customer &amp; Product Details</h3>
-<div class="row"><label>Full Name<input type="text" name="name" required placeholder="Your full name" minlength="3"></label>
-<label>Email Address<input type="email" name="email" required placeholder="you@gmail.com"></label></div>
-<div class="row"><label>Phone Number<input type="tel" name="phone" required pattern="03[0-9]{9}" placeholder="03XXXXXXXXX" title="11 digits starting with 03"></label>
-<label>City<select name="city" required><option value="">Select city</option><option>Faisalabad</option><option>Lahore</option><option>Karachi</option><option>Islamabad</option><option>Rawalpindi</option><option>Multan</option><option>Peshawar</option><option>Other</option></select></label></div>
-<label>Complete Delivery Address<textarea name="address" rows="3" required minlength="10" placeholder="House, street, area"></textarea></label>
-<label>Selected Product<select name="product" required><option value="">Choose a product</option><optgroup label="Men's Clothing"><option>Premium T-Shirt - PKR 1,990</option><option>Polo Shirt - PKR 2,490</option><option>Casual Shirt - PKR 3,290</option><option>Formal Shirt - PKR 3,990</option><option>Hoodie - PKR 4,490</option><option>Sweatshirt - PKR 3,790</option><option>Jeans - PKR 4,990</option><option>Trousers - PKR 4,290</option></optgroup><optgroup label="Women's Clothing"><option>Casual Top - PKR 1,890</option><option>Kurti - PKR 2,990</option><option>Dress - PKR 5,490</option><option>Western Wear - PKR 3,990</option><option>Sweater - PKR 3,990</option><option>Hoodie - PKR 4,290</option><option>Jeans - PKR 4,790</option></optgroup><optgroup label="Winter Collection"><option>Winter Jacket - PKR 8,990</option><option>Sweatshirt - PKR 3,990</	option><	option>Hoodie - PKR 4,690</	option><	option>Woolen Sweater - PKR 4,490</	option><	option>Cardigan - PKR 4,990</	option><	option>Coat - PKR 12,990</	option></optgroup><optgroup label="Accessories"><option>Cap - PKR 1,290</ option >< option >Belt - PKR 1,790</ option >< option >Scarf - PKR 1,590</ option >< option >Fashion Bag - PKR 4,990</ option >< option >Wallet - PKR 1,990</ option ></optgroup></select></label>
-<fieldset><legend>Clothing Size</legend><div class="pills"><label><input type="radio" name="size" value="S" required><span>S</span></label><label><input type="radio" name="size" value="M"><span>M</span></label><label><input type="radio" name="size" value="L"><span>L</span></label><label><input type="radio" name="size" value="XL"><span>XL</span></label></div></fieldset>
-<fieldset><legend>Preferred Color</legend><div class="pills"><label><input type="radio" name="color" value="Black" required><span>Black</span></label><label><input type="radio" name="color" value="White"><span>White</span></label><label><input type="radio" name="color" value="Beige"><span>Beige</span></label><label><input type="radio" name="color" value="Navy"><span>Navy</span></label><label><input type="radio" name="color" value="Grey"><span>Grey</span></label></div></fieldset>
-<div class("row")?><label>Quantity<input type("number")? name("quantity")? min("1")? max("10")? value("1")? required?</label>
-<label>Additional Instructions<input type("text")? name("notes")? placeholder("Optional notes")?</label></div>
-<div class("btns")?><button class("btn")?>Submit Order</button?<button class("btn light")?></button></button?></div>
-</form>
-<aside>
 
-<details open><summary>1. Choose your product</summary><p>Browse the <a href="shop.html"><u>Shop</u></a> and pick a style.</p></details>
-<details><summary>2. Fill in the form</summary><p>All fields except instructions are required.</p></details>
-<details><summary>3. Submit</summary><p>Your email app opens with the order ready to send. We reply within 24 hours.</p></details></div>
-</aside></section>
+<section class="pagehead">
+  <h1>Place Your Order</h1>
+  <p>Review your bag, enter your delivery details, and receive instant confirmation.</p>
+</section>
+
+<section class="wrap layout">
+  <form class="panel" id="checkout-form" novalidate>
+    <h3>Customer &amp; Delivery Details</h3>
+
+    <details class="quick-add-box" id="quick-add-details">
+      <summary>+ Quick Add Item Directly to Order</summary>
+      <div class="quick-add-grid">
+        <label>Choose Piece
+          <select id="quick-add-product" aria-label="Select a VELORA product"></select>
+        </label>
+        <div>
+          <span class="qv-label">Size</span>
+          <div class="size-row" id="quick-add-sizes"></div>
+        </div>
+        <div>
+          <span class="qv-label">Color</span>
+          <div class="color-filter-row" id="quick-add-colors" style="margin-top:8px"></div>
+        </div>
+        <div class="row" style="align-items:end">
+          <label>Quantity
+            <input type="number" id="quick-add-qty" min="1" max="10" value="1">
+          </label>
+          <button type="button" class="btn" id="quick-add-btn">Add to Order Bag</button>
+        </div>
+      </div>
+    </details>
+
+    <div class="row">
+      <label>Full Name
+        <input type="text" name="name" required placeholder="Your full name" minlength="3">
+      </label>
+      <label>Email Address
+        <input type="email" name="email" required placeholder="you@gmail.com">
+      </label>
+    </div>
+
+    <div class="row">
+      <label>Phone Number
+        <input type="tel" name="phone" required placeholder="03XXXXXXXXX" title="11 digits starting with 03">
+      </label>
+      <label>City
+        <select name="city" required>
+          <option value="">Select city</option>
+          <option>Faisalabad</option>
+          <option>Lahore</option>
+          <option>Karachi</option>
+          <option>Islamabad</option>
+          <option>Rawalpindi</option>
+          <option>Multan</option>
+          <option>Peshawar</option>
+          <option>Other</option>
+        </select>
+      </label>
+    </div>
+
+    <label>Complete Delivery Address
+      <textarea name="address" rows="3" required minlength="10" placeholder="House, street, sector or area"></textarea>
+    </label>
+
+    <fieldset>
+      <legend>Payment Method</legend>
+      <div class="pills">
+        <label><input type="radio" name="payment" value="Cash on Delivery" checked><span>Cash on Delivery</span></label>
+        <label><input type="radio" name="payment" value="Raast / Bank Transfer"><span>Raast / Bank Transfer</span></label>
+        <label><input type="radio" name="payment" value="JazzCash / EasyPaisa"><span>JazzCash / EasyPaisa</span></label>
+      </div>
+      <p class="payment-note" id="payment-note">Pay in cash upon doorstep delivery. Nationwide 3–5 working days.</p>
+    </fieldset>
+
+    <label>Additional Delivery Instructions
+      <input type="text" name="notes" placeholder="Optional gate code, preferred time, or gift note">
+    </label>
+
+    <div class="btns">
+      <button class="btn gold" type="submit">Confirm &amp; Place Order</button>
+      <a class="btn outline-dark" href="shop.html">Continue Shopping</a>
+    </div>
+  </form>
+
+  <aside>
+    <div class="panel" id="order-summary"></div>
+
+    <div id="how" style="margin-top:24px">
+      <details open>
+        <summary>1. Review your bag</summary>
+        <p>Items added from the <a href="shop.html"><u>Shop</u></a> appear automatically in your Order Summary with live PKR totals.</p>
+      </details>
+      <details>
+        <summary>2. Apply a promo code</summary>
+        <p>Use code <strong>VELORA10</strong> for 10% off or enjoy complimentary shipping on orders above PKR 8,000.</p>
+      </details>
+      <details>
+        <summary>3. Instant confirmation</summary>
+        <p>Receive your order reference immediately with print, copy, and email dispatch options.</p>
+      </details>
+    </div>
+
+    <div id="recent-orders"></div>
+  </aside>
+</section>
+
 <footer>
-<div class="wrap">
-<div><a class="logo" href="index.html" style="font-size:1.4rem;color:#fff">VEL<span>O</span>RA</a><p style="margin-top:12px">Modern, elegant clothing made with premium fabric, designed for comfort and confidence.</p></div>
-<div><h4>Quick Links</h4><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="order.html">Order</a><a href="contact.html">Contact Us</a></div>
-<div><h4>Support</h4><a href="contact.html#faq">FAQs</a><a href="order.html#how">How to Order</a><a href="contact.html">Contact Form</a></div>
-<div><h4>Contact</h4><p>f260007@cfd.nu.edu.pk<br>+92 3116683399<br>Loony Wala, Faisalabad, Pakistan</p><div class="social" style="margin-top:12px"><a href="https://www.instagram.com/" target="_blank" rel="noopener" title="Instagram">IG</a><a href="https://www.facebook.com/" target="_blank" rel="noopener" title="Facebook">FB</a></div></div>
-<p class="copy">&copy; 2026 VELORA Studio . All rights reserved.</p>
-</div>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="index.html" style="font-size:1.45rem;color:#fff;justify-self:start">VEL<span style="color:var(--peach)">O</span>RA</a>
+      <p style="margin-top:12px">Modern, sculpted clothing made with premium fabric, designed for comfort and confidence.</p>
+      <form class="footer-newsletter" aria-label="VIP Newsletter signup">
+        <input type="email" placeholder="Join VELORA Privé (email)" aria-label="Email address" required>
+        <button type="submit" class="btn gold btn-sm">Join</button>
+      </form>
+      <p class="newsletter-note">Unlock early access &amp; 10% off your first order.</p>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="order.html">Order</a>
+      <a href="contact.html">Contact Us</a>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <a href="contact.html#faq">FAQs</a>
+      <a href="order.html#how">How to Order</a>
+      <a href="contact.html">Contact Form</a>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>f260007@cfd.nu.edu.pk<br>+92 3116683399<br>Loony Wala, Faisalabad, Pakistan</p>
+      <div class="social" style="margin-top:12px">
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener" title="Instagram">IG</a>
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener" title="Facebook">FB</a>
+      </div>
+    </div>
+    <p class="copy">&copy; 2026 VELORA Studio. All rights reserved.</p>
+  </div>
 </footer>
 </body>
 </html>

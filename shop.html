@@ -3,73 +3,83 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="VELORA - premium modern fashion for men and women.">
+<meta name="description" content="Shop VELORA — Men's Clothing, Women's Clothing, Winter Collection, and Accessories in PKR.">
 <title>Shop | VELORA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Sans:wght@400;500;600;700&family=Pinyon+Script&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<script defer src="js/products.js"></script>
+<script defer src="js/store.js"></script>
+<script defer src="js/pages.js"></script>
 </head>
-<body>
+<body data-page="shop">
 <header class="nav">
-<a class="logo" href="index.html">VEL<span>O</span>RA</a>
-<input type="checkbox" id="menu" aria-label="Toggle menu">
-<label for="menu" class="burger">&#9776;</label>
-<nav><a href="index.html">Home</a><a href="shop.html" aria-current="page">Shop</a><a href="order.html">Order</a><a href="contact.html">Contact Us</a><a href="order.html">&#128717; Bag</a></nav>
+  <input type="checkbox" id="menu" class="nav-toggle" aria-label="Toggle menu">
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="shop.html" aria-current="page">Shop</a>
+    <a href="order.html">Order</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <a class="logo" href="index.html">VEL<span>O</span>RA</a>
+  <div class="nav-actions">
+    <button type="button" class="nav-icon-btn" data-open-search aria-label="Search collection">&#128269; <span class="btn-text">Search</span></button>
+    <button type="button" class="nav-icon-btn" data-open-wishlist aria-label="Saved wishlist">&#9825; <span class="nav-badge is-empty" data-wish-badge>0</span></button>
+    <button type="button" class="nav-icon-btn nav-bag-cta" data-open-bag aria-label="Open shopping bag">&#128717; <span class="btn-text">Bag</span> <span class="nav-badge is-empty" data-bag-badge>0</span></button>
+    <label for="menu" class="burger" aria-label="Open navigation menu">&#9776;</label>
+  </div>
 </header>
-<section class="pagehead"><h1>Shop the Collection</h1><p>Men &bull; Women &bull; Winter &bull; Accessories</p></section>
-<div class="wrap" style="padding-bottom:0"><div class="note"><b>How selection works:</b> tick the items you like, choose size, color and quantity in the selection panel at the bottom, then continue to the order page. </div></div>
-<form action="order.html" method="get" style="display:block">
-<section class="wrap" id="men"><h2>Men's Clothing</h2><p class="sub">8 styles</p>
-<div class="grid">
-<article class="card"><img src="images/men/tshirt.jpg" alt="Premium T-Shirt - Men's Clothing"><div><span class="cat">Men's Clothing</span><h3>Premium T-Shirt</h3><p>Soft combed cotton, relaxed everyday fit.</p><b>PKR 1,990</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Black, White, Grey</small><label class="pick"><input type="checkbox" name="product" value="Premium T-Shirt (Men's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/men/polo.jpg" alt="Polo Shirt - Men's Clothing"><div><span class="cat">Men's Clothing</span><h3>Polo Shirt</h3><p>Piqué knit polo with a refined collar.</p><b>PKR 2,490</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Navy, White</small><label class="pick"><input type="checkbox" name="product" value="Polo Shirt (Men's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/men/casual-shirt.jpg" alt="Casual Shirt - Men's Clothing"><div><span class="cat">Men's Clothing</span><h3>Casual Shirt</h3><p>Breathable weekend shirt in washed cotton.</p><b>PKR 3,290</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Olive, Beige</small><label class="pick"><input type="checkbox" name="product" value="Casual Shirt (Men's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/men/formal-shirt.jpg" alt="Formal Shirt - Men's Clothing"><div><span class="cat">Men's Clothing</span><h3>Formal Shirt</h3><p>Crisp, wrinkle-resistant office essential.</p><b>PKR 3,990</b><small>Sizes: S, M, L, XL, XXL<br>Colors: White, Blue</small><label class="pick"><input type="checkbox" name="product" value="Formal Shirt (Men's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/men/hoodie.jpg" alt="Hoodie - Men's Clothing"><div><span class="cat">Men's Clothing</span><h3>Hoodie</h3><p>Heavyweight fleece with kangaroo pocket.</p><b>PKR 4,490</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Grey, Black</small><label class="pick"><input type="checkbox" name="product" value="Hoodie (Men's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/men/sweatshirt.jpg" alt="Sweatshirt - Men's Clothing"><div><span class="cat">Men's Clothing</span><h3>Sweatshirt</h3><p>Cosy crew neck in brushed cotton.</p><b>PKR 3,790</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Beige, Navy</small><label class="pick"><input type="checkbox" name="product" value="Sweatshirt (Men's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/men/jeans.jpg" alt="Jeans - Men's Clothing"><div><span class="cat">Men's Clothing</span><h3>Jeans</h3><p>Straight-fit stretch denim, mid rise.</p><b>PKR 4,990</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Denim, Black</small><label class="pick"><input type="checkbox" name="product" value="Jeans (Men's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/men/trousers.jpg" alt="Trousers - Men's Clothing"><div><span class="cat">Men's Clothing</span><h3>Trousers</h3><p>Tailored chinos with a clean taper.</p><b>PKR 4,290</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Camel, Black</small><label class="pick"><input type="checkbox" name="product" value="Trousers (Men's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-</div></section>
-<section class="wrap alt" id="women"><h2>Women's Clothing</h2><p class="sub">8 styles</p>
-<div class="grid">
-<article class="card"><img src="images/women/top.jpg" alt="Casual Top - Women's Clothing"><div><span class="cat">Women's Clothing</span><h3>Casual Top</h3><p>Lightweight top for easy daily styling.</p><b>PKR 1,890</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Rose, White</small><label class="pick"><input type="checkbox" name="product" value="Casual Top (Women's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/women/kurti.jpg" alt="Kurti - Women's Clothing"><div><span class="cat">Women's Clothing</span><h3>Kurti</h3><p>Elegant straight-cut kurti, soft lawn fabric.</p><b>PKR 2,990</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Sage, Wine</small><label class="pick"><input type="checkbox" name="product" value="Kurti (Women's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/women/dress.jpg" alt="Dress - Women's Clothing"><div><span class="cat">Women's Clothing</span><h3>Dress</h3><p>Flowing A-line dress for evenings out.</p><b>PKR 5,490</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Wine, Black</small><label class="pick"><input type="checkbox" name="product" value="Dress (Women's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/women/western.jpg" alt="Western Wear - Women's Clothing"><div><span class="cat">Women's Clothing</span><h3>Western Wear</h3><p>Modern oversized shirt-style layer.</p><b>PKR 3,990</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Beige, White</small><label class="pick"><input type="checkbox" name="product" value="Western Wear (Women's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/women/coord.jpg" alt="Co-Ord Set - Women's Clothing"><div><span class="cat">Women's Clothing</span><h3>Co-Ord Set</h3><p>Matching top and trouser set.</p><b>PKR 5,990</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Olive, Beige</small><label class="pick"><input type="checkbox" name="product" value="Co-Ord Set (Women's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/women/sweater.jpg" alt="Sweater - Women's Clothing"><div><span class="cat">Women's Clothing</span><h3>Sweater</h3><p>Warm knit with a flattering drape.</p><b>PKR 3,990</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Camel, Grey</small><label class="pick"><input type="checkbox" name="product" value="Sweater (Women's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/women/hoodie.jpg" alt="Hoodie - Women's Clothing"><div><span class="cat">Women's Clothing</span><h3>Hoodie</h3><p>Relaxed hoodie in plush fleece.</p><b>PKR 4,290</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Rose, Grey</small><label class="pick"><input type="checkbox" name="product" value="Hoodie (Women's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/women/jeans.jpg" alt="Jeans - Women's Clothing"><div><span class="cat">Women's Clothing</span><h3>Jeans</h3><p>High-rise, soft stretch denim.</p><b>PKR 4,790</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Denim, Black</small><label class="pick"><input type="checkbox" name="product" value="Jeans (Women's Clothing)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-</div></section>
-<section class="wrap" id="winter"><h2>Winter Collection</h2><p class="sub">6 styles</p>
-<div class="grid">
-<article class="card"><img src="images/winter/jacket.jpg" alt="Winter Jacket - Winter Collection"><div><span class="cat">Winter Collection</span><h3>Winter Jacket</h3><p>Insulated, wind-resistant outer layer.</p><b>PKR 8,990</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Olive, Black</small><label class="pick"><input type="checkbox" name="product" value="Winter Jacket (Winter Collection)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/winter/sweatshirt.jpg" alt="Sweatshirt - Winter Collection"><div><span class="cat">Winter Collection</span><h3>Sweatshirt</h3><p>Thermal-lined sweatshirt for cold days.</p><b>PKR 3,990</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Navy, Grey</small><label class="pick"><input type="checkbox" name="product" value="Sweatshirt (Winter Collection)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/winter/hoodie.jpg" alt="Hoodie - Winter Collection"><div><span class="cat">Winter Collection</span><h3>Hoodie</h3><p>Double-layer hoodie with warm lining.</p><b>PKR 4,690</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Black, Grey</small><label class="pick"><input type="checkbox" name="product" value="Hoodie (Winter Collection)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/winter/woolen-sweater.jpg" alt="Woolen Sweater - Winter Collection"><div><span class="cat">Winter Collection</span><h3>Woolen Sweater</h3><p>Pure wool-blend knit, cosy and durable.</p><b>PKR 4,490</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Brown, Beige</small><label class="pick"><input type="checkbox" name="product" value="Woolen Sweater (Winter Collection)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/winter/cardigan.jpg" alt="Cardigan - Winter Collection"><div><span class="cat">Winter Collection</span><h3>Cardigan</h3><p>Button-front knit for easy layering.</p><b>PKR 4,990</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Grey, Camel</small><label class="pick"><input type="checkbox" name="product" value="Cardigan (Winter Collection)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/winter/coat.jpg" alt="Coat - Winter Collection"><div><span class="cat">Winter Collection</span><h3>Coat</h3><p>Long tailored coat, statement of the season.</p><b>PKR 12,990</b><small>Sizes: S, M, L, XL, XXL<br>Colors: Camel, Black</small><label class="pick"><input type="checkbox" name="product" value="Coat (Winter Collection)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-</div></section>
-<section class="wrap alt" id="accessories"><h2>Accessories</h2><p class="sub">5 styles</p>
-<div class="grid">
-<article class="card"><img src="images/accessories/cap.jpg" alt="Cap - Accessories"><div><span class="cat">Accessories</span><h3>Cap</h3><p>Structured six-panel cap.</p><b>PKR 1,290</b><small>Colors: Black, Navy</small><label class="pick"><input type="checkbox" name="product" value="Cap (Accessories)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/accessories/belt.jpg" alt="Belt - Accessories"><div><span class="cat">Accessories</span><h3>Belt</h3><p>Genuine-look leather belt, brass buckle.</p><b>PKR 1,790</b><small>Colors: Brown, Black</small><label class="pick"><input type="checkbox" name="product" value="Belt (Accessories)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/accessories/scarf.jpg" alt="Scarf - Accessories"><div><span class="cat">Accessories</span><h3>Scarf</h3><p>Soft woven scarf, generous length.</p><b>PKR 1,590</b><small>Colors: Wine, Grey</small><label class="pick"><input type="checkbox" name="product" value="Scarf (Accessories)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/accessories/bag.jpg" alt="Fashion Bag - Accessories"><div><span class="cat">Accessories</span><h3>Fashion Bag</h3><p>Structured handbag with inner pocket.</p><b>PKR 4,990</b><small>Colors: Camel, Black</small><label class="pick"><input type="checkbox" name="product" value="Fashion Bag (Accessories)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-<article class="card"><img src="images/accessories/wallet.jpg" alt="Wallet - Accessories"><div><span class="cat">Accessories</span><h3>Wallet</h3><p>Slim wallet with card slots.</p><b>PKR 1,990</b><small>Colors: Black, Brown</small><label class="pick"><input type="checkbox" name="product" value="Wallet (Accessories)"> Select this item</label><a class="btn" href="order.html">Add to Order</a></div></article>
-</div></section>
-<section class="wrap" id="select"><div class="panel" style="margin-top:0"><h3>Product Selection</h3>
-<fieldset><legend>Size</legend><div class="pills"><label><input type="radio" name="size" value="S" required><span>S</span></label><label><input type="radio" name="size" value="M"><span>M</span></label><label><input type="radio" name="size" value="L"><span>L</span></label><label><input type="radio" name="size" value="XL"><span>XL</span></label><label><input type="radio" name="size" value="XXL"><span>XXL</span></label></div></fieldset>
-<div class="row"><label>Color<select name="color" required><option value="">Choose color</option><option>Black</option><option>White</option><option>Beige</option><option>Navy</option><option>Grey</option><option>Olive</option></select></label>
-<label>Quantity<input type="number" name="qty" min="1" max="10" value="1" required></label></div>
-<div class="btns"><button class="btn" type="submit">Proceed to Order Page</button><button class="btn light" style="color:var(--k);border-color:var(--k)" type="reset">Clear Selection</button><a class="btn gold" href="order.html">Go to Order Page</a></div></div></section>
-</form>
+
+<section class="pagehead">
+  <h1>Shop the Collection</h1>
+  <p>Men &bull; Women &bull; Winter &bull; Accessories</p>
+</section>
+
+<div class="shop-toolbar" id="shop-toolbar"></div>
+
+<main id="shop-catalog">
+  <noscript>
+    <div class="wrap"><div class="panel"><p>Please enable JavaScript to browse, filter, and add VELORA items to your shopping bag, or proceed directly to the <a href="order.html"><u>Order Page</u></a>.</p></div></div>
+  </noscript>
+</main>
+
+<div class="sticky-bag-bar" id="sticky-bag-bar" aria-live="polite"></div>
+
 <footer>
-<div class="wrap">
-<div><a class="logo" href="index.html" style="font-size:1.4rem;color:#fff">VEL<span>O</span>RA</a><p style="margin-top:12px">Modern, elegant clothing made with premium fabric, designed for comfort and confidence.</p></div>
-<div><h4>Quick Links</h4><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="order.html">Order</a><a href="contact.html">Contact Us</a></div>
-<div><h4>Support</h4><a href="contact.html#faq">FAQs</a><a href="order.html#how">How to Order</a><a href="contact.html">Contact Form</a></div>
-<div><h4>Contact</h4><p>f260007@cfd.nu.edu.pk<br>+92 3116683399<br>Loony Wala, Faisalabad, Pakistan</p><div class="social" style="margin-top:12px"><a href="https://www.instagram.com/" target="_blank" rel="noopener" title="Instagram">IG</a><a href="https://www.facebook.com/" target="_blank" rel="noopener" title="Facebook">FB</a></div></div>
-<p class="copy">&copy; 2026 VELORA Studio. All rights reserved.</p>
-</div>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="index.html" style="font-size:1.45rem;color:#fff;justify-self:start">VEL<span style="color:var(--peach)">O</span>RA</a>
+      <p style="margin-top:12px">Modern, sculpted clothing made with premium fabric, designed for comfort and confidence.</p>
+      <form class="footer-newsletter" aria-label="VIP Newsletter signup">
+        <input type="email" placeholder="Join VELORA Privé (email)" aria-label="Email address" required>
+        <button type="submit" class="btn gold btn-sm">Join</button>
+      </form>
+      <p class="newsletter-note">Unlock early access &amp; 10% off your first order.</p>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="order.html">Order</a>
+      <a href="contact.html">Contact Us</a>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <a href="contact.html#faq">FAQs</a>
+      <a href="order.html#how">How to Order</a>
+      <a href="contact.html">Contact Form</a>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>f260007@cfd.nu.edu.pk<br>+92 3116683399<br>Loony Wala, Faisalabad, Pakistan</p>
+      <div class="social" style="margin-top:12px">
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener" title="Instagram">IG</a>
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener" title="Facebook">FB</a>
+      </div>
+    </div>
+    <p class="copy">&copy; 2026 VELORA Studio. All rights reserved.</p>
+  </div>
 </footer>
 </body>
 </html>

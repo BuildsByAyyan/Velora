@@ -1,0 +1,1012 @@
+/**
+ * VELORA — Page-Specific Controllers
+ * Initializes interactive behaviors for Home, Shop, Order, and Contact pages.
+ */
+(function (global) {
+  'use strict';
+
+  const VELORA = global.VELORA = global.VELORA || {};
+
+  function getEsc() {
+    return VELORA.esc || function (s) { return String(s == null ? '' : s); };
+  }
+
+  // =========================================================================
+  // 1. HOME PAGE CONTROLLER (Atmospheric Editorial Choreography)
+  // =========================================================================
+  function initHomePage() {
+    const esc = getEsc();
+    const reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = global.matchMedia && global.matchMedia('(pointer: fine)').matches;
+
+    // A. Hero Mouse & Scroll Depth Parallax
+    const heroStage = document.querySelector('.hero-stage');
+    if (heroStage && !reduced) {
+      let targetMx = 0;
+      let targetMy = 0;
+      let curMx = 0;
+      let curMy = 0;
+      let rafId = null;
+
+      const updateScrollProgress = function () {
+        const rect = heroStage.getBoundingClientRect();
+        const progress = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height)));
+        heroStage.style.setProperty('--scroll-p', progress.toFixed(3));
+      };
+
+      const tickParallax = function () {
+        curMx += (targetMx - curMx) * 0.1;
+        curMy += (targetMy - curMy) * 0.1;
+        heroStage.style.setProperty('--mx', curMx.toFixed(3));
+        heroStage.style.setProperty('--my', curMy.toFixed(3));
+        if (Math.abs(targetMx - curMx) > 0.002 || Math.abs(targetMy - curMy) > 0.002) {
+          rafId = requestAnimationFrame(tickParallax);
+        } else {
+          rafId = null;
+        }
+      };
+
+      if (finePointer) {
+        heroStage.addEventListener('mousemove', function (e) {
+          const r = heroStage.getBoundingClientRect();
+          targetMx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+          targetMy = ((e.clientY - r.top) / r.height - 0.5) * 2;
+          if (!rafId) rafId = requestAnimationFrame(tickParallax);
+        });
+        heroStage.addEventListener('mouseleave', function () {
+          targetMx = 0;
+          targetMy = 0;
+          if (!rafId) rafId = requestAnimationFrame(tickParallax);
+        });
+      }
+
+      global.addEventListener('scroll', function () {
+        requestAnimationFrame(updateScrollProgress);
+      }, { passive: true });
+      updateScrollProgress();
+    }
+
+    // B. Philosophy Drawer Toggle ("Our Philosophy" circular pill CTA)
+    const philToggle = document.getElementById('philosophy-toggle');
+    const philDrawer = document.getElementById('philosophy-drawer');
+    if (philToggle && philDrawer) {
+      philToggle.addEventListener('click', function () {
+        const isOpen = !philDrawer.hidden;
+        philDrawer.hidden = isOpen;
+        philToggle.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+        philToggle.classList.toggle('is-open', !isOpen);
+      });
+    }
+
+    // C. Interactive Stacked Editorial Lookbook Deck (#editorial-deck)
+    const deck = document.getElementById('editorial-deck');
+    const deckCaption = document.getElementById('deck-caption');
+    const deckNextBtn = document.getElementById('deck-next-btn');
+    if (deck) {
+      const cards = Array.from(deck.querySelectorAll('.deck-card'));
+      let topIndex = 0;
+
+      const syncDeck = function () {
+        cards.forEach(function (card, idx) {
+          const pos = (idx - topIndex + cards.length) % cards.length;
+          card.setAttribute('data-pos', String(pos));
+          card.setAttribute('aria-hidden', pos === 0 ? 'false' : 'true');
+        });
+        const activeCard = cards[topIndex];
+        if (deckCaption && activeCard) {
+          deckCaption.textContent = activeCard.getAttribute('data-caption') || '';
+        }
+      };
+
+      const cycleDeck = function () {
+        topIndex = (topIndex + 1) % cards.length;
+        syncDeck();
+      };
+
+      deck.addEventListener('click', cycleDeck);
+      if (deckNextBtn) {
+        deckNextBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          cycleDeck();
+        });
+      }
+      syncDeck();
+    }
+
+    // D. Split-Color Garment Spotlight Switcher (#split-spotlight)
+    const spotlight = document.getElementById('split-spotlight');
+    if (spotlight) {
+      const spotlightIds = ['winter-coat', 'women-dress', 'winter-jacket', 'women-coord'];
+      const pillsWrap = document.getElementById('spotlight-pills');
+      const cardStage = document.getElementById('spotlight-stage');
+      let activeId = spotlightIds[0];
+
+      const renderSpotlight = function (animate) {
+        const p = VELORA.getProductById(activeId) || VELORA.PRODUCTS[0];
+        if (!p || !cardStage) return;
+
+        if (pillsWrap) {
+          pillsWrap.innerHTML = spotlightIds.map(function (id) {
+            const item = VELORA.getProductById(id);
+            if (!item) return '';
+            return (
+              '<button type="button" class="spotlight-pill' + (id === activeId ? ' is-active' : '') +
+              '" data-spotlight-id="' + esc(id) + '">' + esc(item.name) + '</button>'
+            );
+          }).join('');
+        }
+
+        const updateDOM = function () {
+          cardStage.innerHTML =
+            '<div class="spotlight-card">' +
+            '  <div class="spotlight-media" data-quick-view="' + esc(p.id) + '">' +
+            (p.badge ? '<span class="card-badge">' + esc(p.badge) + '</span>' : '') +
+            '    <img src="' + esc(p.image) + '" alt="' + esc(p.name) + '">' +
+            '  </div>' +
+            '  <div class="spotlight-info">' +
+            '    <span class="cat">' + esc(p.categoryLabel) + '</span>' +
+            '    <h3>' + esc(p.name) + '</h3>' +
+            '    <p class="spotlight-fabric">' + esc(p.fabric) + '</p>' +
+            '    <div class="spotlight-price-row">' +
+            '      <strong>' + VELORA.formatPKR(p.price) + '</strong>' +
+            '      <span>' + esc(p.fit) + '</span>' +
+            '    </div>' +
+            '    <div class="spotlight-actions">' +
+            '      <button type="button" class="btn-pill-dark" data-quick-add="' + esc(p.id) + '">+ Add to Bag</button>' +
+            '      <button type="button" class="btn-pill-outline" data-quick-view="' + esc(p.id) + '">Quick View</button>' +
+            '    </div>' +
+            '  </div>' +
+            '</div>';
+        };
+
+        if (animate && !reduced) {
+          cardStage.classList.add('is-switching');
+          setTimeout(function () {
+            updateDOM();
+            cardStage.classList.remove('is-switching');
+          }, 150);
+        } else {
+          updateDOM();
+        }
+      };
+
+      spotlight.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-spotlight-id]');
+        if (!btn) return;
+        const nextId = btn.getAttribute('data-spotlight-id');
+        if (nextId && nextId !== activeId) {
+          activeId = nextId;
+          renderSpotlight(true);
+        }
+      });
+
+      renderSpotlight(false);
+    }
+
+    // E. "CHECKOUT our collection." 4-Column Rounded Studio Product Grid
+    const trendingGrid = document.getElementById('trending-grid');
+    if (trendingGrid) {
+      const trending = VELORA.PRODUCTS.filter(function (p) { return p.trending; });
+      trendingGrid.innerHTML = trending.map(VELORA.ui.renderProductCard).join('');
+      VELORA.ui.observeReveals(trendingGrid);
+    }
+
+    // F. Sunset Pedestal & Frosted Glassmorphic OS-Window Showcase (#glass-window-showcase)
+    const glassStage = document.getElementById('glass-window-showcase');
+    if (glassStage) {
+      const showcaseIds = ['winter-coat', 'acc-bag', 'women-dress', 'winter-jacket'];
+      let winIdx = 0;
+
+      const renderWindow = function () {
+        const p = VELORA.getProductById(showcaseIds[winIdx]) || VELORA.PRODUCTS[0];
+        if (!p) return;
+
+        const dots = showcaseIds.map(function (id, idx) {
+          return (
+            '<button type="button" class="gw-dot' + (idx === winIdx ? ' is-active' : '') +
+            '" data-gw-idx="' + idx + '" aria-label="View showcase item ' + (idx + 1) + '"></button>'
+          );
+        }).join('');
+
+        glassStage.innerHTML =
+          '<div class="glass-window">' +
+          '  <div class="gw-chrome">' +
+          '    <div class="gw-traffic" aria-hidden="true"><span></span><span></span><span></span></div>' +
+          '    <span class="gw-title">VELORA Atelier &bull; Look 0' + (winIdx + 1) + '</span>' +
+          '    <div class="gw-nav">' +
+          '      <button type="button" data-gw-dir="-1" aria-label="Previous showcase piece">&#8249;</button>' +
+          '      <button type="button" data-gw-dir="1" aria-label="Next showcase piece">&#8250;</button>' +
+          '    </div>' +
+          '  </div>' +
+          '  <div class="gw-body">' +
+          '    <div class="gw-thumb" data-quick-view="' + esc(p.id) + '">' +
+          '      <img src="' + esc(p.image) + '" alt="' + esc(p.name) + '">' +
+          '    </div>' +
+          '    <div class="gw-info">' +
+          '      <span class="cat">' + esc(p.categoryLabel) + '</span>' +
+          '      <h3>' + esc(p.name) + '</h3>' +
+          '      <p>' + esc(p.description) + '</p>' +
+          '      <div class="gw-price">' + VELORA.formatPKR(p.price) + '</div>' +
+          '      <div class="gw-btns">' +
+          '        <button type="button" class="btn-pill-dark btn-sm" data-quick-add="' + esc(p.id) + '">+ Add to Bag</button>' +
+          '        <button type="button" class="btn-pill-outline btn-sm" data-quick-view="' + esc(p.id) + '">Inspect</button>' +
+          '      </div>' +
+          '    </div>' +
+          '  </div>' +
+          '  <div class="gw-foot">' +
+          '    <div class="gw-dots">' + dots + '</div>' +
+          '    <a href="shop.html" class="gw-all-link">Explore all 27 pieces &rarr;</a>' +
+          '  </div>' +
+          '</div>';
+      };
+
+      glassStage.addEventListener('click', function (e) {
+        const dirBtn = e.target.closest('[data-gw-dir]');
+        if (dirBtn) {
+          winIdx = (winIdx + parseInt(dirBtn.getAttribute('data-gw-dir'), 10) + showcaseIds.length) % showcaseIds.length;
+          renderWindow();
+          return;
+        }
+        const dotBtn = e.target.closest('[data-gw-idx]');
+        if (dotBtn) {
+          winIdx = parseInt(dotBtn.getAttribute('data-gw-idx'), 10) || 0;
+          renderWindow();
+        }
+      });
+
+      renderWindow();
+    }
+  }
+
+  // =========================================================================
+  // 2. SHOP PAGE CONTROLLER
+  // =========================================================================
+  function initShopPage() {
+    const toolbar = document.getElementById('shop-toolbar');
+    const catalog = document.getElementById('shop-catalog');
+    const stickyBar = document.getElementById('sticky-bag-bar');
+    if (!toolbar || !catalog) return;
+
+    const esc = getEsc();
+
+    const params = new URLSearchParams(global.location.search);
+    const hashCat = (global.location.hash || '').replace('#', '').toLowerCase();
+    const paramCat = (params.get('category') || '').toLowerCase();
+    const initialCat = VELORA.CATEGORIES[hashCat] ? hashCat : (VELORA.CATEGORIES[paramCat] ? paramCat : 'all');
+
+    const shopState = {
+      category: initialCat,
+      search: params.get('q') || '',
+      sort: 'featured',
+      color: 'all'
+    };
+
+    const allColors = ['all'].concat(
+      Array.from(
+        VELORA.PRODUCTS.reduce(function (set, p) {
+          p.colors.forEach(function (c) { set.add(c); });
+          return set;
+        }, new Set())
+      )
+    );
+
+    const catOrder = ['all', 'men', 'women', 'winter', 'accessories'];
+    const catCounts = { all: VELORA.PRODUCTS.length };
+    ['men', 'women', 'winter', 'accessories'].forEach(function (c) {
+      catCounts[c] = VELORA.PRODUCTS.filter(function (p) { return p.category === c; }).length;
+    });
+
+    toolbar.innerHTML =
+      '<div class="shop-toolbar-inner">' +
+      '  <div class="cat-tabs" role="tablist" aria-label="Product categories">' +
+      catOrder.map(function (c) {
+        const meta = VELORA.CATEGORIES[c];
+        return (
+          '<button type="button" role="tab" class="cat-tab' + (shopState.category === c ? ' is-active' : '') +
+          '" data-cat="' + esc(c) + '" aria-selected="' + (shopState.category === c ? 'true' : 'false') + '">' +
+          esc(meta.label) + ' <span>' + catCounts[c] + '</span></button>'
+        );
+      }).join('') +
+      '  </div>' +
+      '  <div class="shop-controls">' +
+      '    <div class="shop-search-wrap">' +
+      '      <input type="search" id="shop-search-input" value="' + esc(shopState.search) + '" placeholder="Filter by piece, fabric or color..." aria-label="Filter products">' +
+      '    </div>' +
+      '    <select id="shop-sort-select" aria-label="Sort products">' +
+      '      <option value="featured">Sort: Featured</option>' +
+      '      <option value="price-asc">Price: Low to High</option>' +
+      '      <option value="price-desc">Price: High to Low</option>' +
+      '      <option value="name-asc">Name: A to Z</option>' +
+      '    </select>' +
+      '  </div>' +
+      '  <div class="color-filter-row" id="shop-color-filters" aria-label="Filter by color">' +
+      allColors.map(function (col) {
+        if (col === 'all') {
+          return '<button type="button" class="color-chip is-active" data-filter-color="all">All Colors</button>';
+        }
+        const hex = VELORA.COLOR_HEX[col] || '#333';
+        return (
+          '<button type="button" class="color-chip" data-filter-color="' + esc(col) + '">' +
+          '  <i style="background:' + esc(hex) + '"></i>' + esc(col) +
+          '</button>'
+        );
+      }).join('') +
+      '  </div>' +
+      '  <div class="shop-status-row">' +
+      '    <span id="shop-count-label"></span>' +
+      '    <button type="button" class="text-link" id="shop-clear-filters" hidden>Clear All Filters</button>' +
+      '  </div>' +
+      '</div>';
+
+    function getFilteredProducts() {
+      const q = shopState.search.trim().toLowerCase();
+      let list = VELORA.PRODUCTS.filter(function (p) {
+        if (shopState.category !== 'all' && p.category !== shopState.category) return false;
+        if (shopState.color !== 'all' && p.colors.indexOf(shopState.color) === -1) return false;
+        if (q) {
+          const hay = (p.name + ' ' + p.categoryLabel + ' ' + p.description + ' ' + p.fabric + ' ' + p.colors.join(' ')).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+
+      if (shopState.sort === 'price-asc') {
+        list = list.slice().sort(function (a, b) { return a.price - b.price; });
+      } else if (shopState.sort === 'price-desc') {
+        list = list.slice().sort(function (a, b) { return b.price - a.price; });
+      } else if (shopState.sort === 'name-asc') {
+        list = list.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+      }
+      return list;
+    }
+
+    function renderCatalog() {
+      const filtered = getFilteredProducts();
+      const countLabel = document.getElementById('shop-count-label');
+      const clearBtn = document.getElementById('shop-clear-filters');
+      const hasFilters = shopState.category !== 'all' || shopState.search.trim() !== '' || shopState.sort !== 'featured' || shopState.color !== 'all';
+
+      if (countLabel) {
+        countLabel.textContent = 'Showing ' + filtered.length + ' of ' + VELORA.PRODUCTS.length + ' pieces';
+      }
+      if (clearBtn) {
+        clearBtn.hidden = !hasFilters;
+      }
+
+      if (filtered.length === 0) {
+        catalog.innerHTML =
+          '<section class="wrap"><div class="empty-catalog">' +
+          '  <h3>No matching pieces found</h3>' +
+          '  <p>Try clearing a color or search filter to explore the full collection.</p>' +
+          '  <button type="button" class="btn" id="empty-reset-btn">Reset Filters</button>' +
+          '</div></section>';
+        return;
+      }
+
+      const isDefaultGroupedView =
+        shopState.category === 'all' &&
+        shopState.sort === 'featured' &&
+        shopState.color === 'all' &&
+        shopState.search.trim() === '';
+
+      if (isDefaultGroupedView) {
+        const groups = ['men', 'women', 'winter', 'accessories'];
+        catalog.innerHTML = groups.map(function (cat, idx) {
+          const meta = VELORA.CATEGORIES[cat];
+          const items = filtered.filter(function (p) { return p.category === cat; });
+          const altClass = idx % 2 === 1 ? ' alt' : '';
+          return (
+            '<section class="wrap' + altClass + '" id="' + esc(cat) + '">' +
+            '  <h2>' + esc(meta.label) + '</h2>' +
+            '  <p class="sub">' + esc(meta.subtitle) + ' &bull; ' + items.length + ' styles</p>' +
+            '  <div class="grid">' + items.map(VELORA.ui.renderProductCard).join('') + '</div>' +
+            '</section>'
+          );
+        }).join('');
+      } else {
+        const meta = VELORA.CATEGORIES[shopState.category] || VELORA.CATEGORIES.all;
+        catalog.innerHTML =
+          '<section class="wrap">' +
+          '  <h2>' + esc(meta.label) + '</h2>' +
+          '  <p class="sub">' + esc(meta.subtitle) + '</p>' +
+          '  <div class="grid">' + filtered.map(VELORA.ui.renderProductCard).join('') + '</div>' +
+          '</section>';
+      }
+
+      VELORA.ui.observeReveals(catalog);
+    }
+
+    function syncToolbarUI() {
+      toolbar.querySelectorAll('.cat-tab').forEach(function (tab) {
+        const active = tab.getAttribute('data-cat') === shopState.category;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      toolbar.querySelectorAll('.color-chip').forEach(function (chip) {
+        chip.classList.toggle('is-active', chip.getAttribute('data-filter-color') === shopState.color);
+      });
+      const searchEl = document.getElementById('shop-search-input');
+      if (searchEl && searchEl.value !== shopState.search) searchEl.value = shopState.search;
+      const sortEl = document.getElementById('shop-sort-select');
+      if (sortEl) sortEl.value = shopState.sort;
+    }
+
+    function resetFilters() {
+      shopState.category = 'all';
+      shopState.search = '';
+      shopState.sort = 'featured';
+      shopState.color = 'all';
+      if (global.location.hash) {
+        history.replaceState(null, '', global.location.pathname + global.location.search);
+      }
+      syncToolbarUI();
+      renderCatalog();
+    }
+
+    // Toolbar interactions
+    toolbar.addEventListener('click', function (e) {
+      const tab = e.target.closest('[data-cat]');
+      if (tab) {
+        shopState.category = tab.getAttribute('data-cat');
+        syncToolbarUI();
+        renderCatalog();
+        return;
+      }
+
+      const colorBtn = e.target.closest('[data-filter-color]');
+      if (colorBtn) {
+        shopState.color = colorBtn.getAttribute('data-filter-color');
+        syncToolbarUI();
+        renderCatalog();
+        return;
+      }
+
+      if (e.target.closest('#shop-clear-filters')) {
+        resetFilters();
+      }
+    });
+
+    catalog.addEventListener('click', function (e) {
+      if (e.target.closest('#empty-reset-btn')) resetFilters();
+    });
+
+    let searchDebounce = null;
+    const searchInput = document.getElementById('shop-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(function () {
+          shopState.search = searchInput.value;
+          renderCatalog();
+        }, 140);
+      });
+    }
+
+    const sortSelect = document.getElementById('shop-sort-select');
+    if (sortSelect) {
+      sortSelect.addEventListener('change', function () {
+        shopState.sort = sortSelect.value;
+        renderCatalog();
+      });
+    }
+
+    global.addEventListener('hashchange', function () {
+      const next = (global.location.hash || '').replace('#', '').toLowerCase();
+      if (VELORA.CATEGORIES[next]) {
+        shopState.category = next;
+        syncToolbarUI();
+        renderCatalog();
+      }
+    });
+
+    // Floating sticky bag bar
+    function updateStickyBagBar() {
+      if (!stickyBar) return;
+      const totals = VELORA.store.getTotals();
+      if (totals.count === 0) {
+        stickyBar.classList.remove('is-visible');
+        return;
+      }
+      stickyBar.classList.add('is-visible');
+      stickyBar.innerHTML =
+        '<div class="sticky-bag-inner">' +
+        '  <div class="sticky-bag-meta">' +
+        '    <span class="sticky-bag-count">' + totals.count + ' piece' + (totals.count === 1 ? '' : 's') + ' in bag</span>' +
+        '    <strong>' + VELORA.formatPKR(totals.total) + '</strong>' +
+        '  </div>' +
+        '  <div class="sticky-bag-actions">' +
+        '    <button type="button" class="btn light btn-sm" data-open-bag>View Bag</button>' +
+        '    <a class="btn gold btn-sm" href="order.html">Checkout</a>' +
+        '  </div>' +
+        '</div>';
+    }
+
+    VELORA.store.subscribe(updateStickyBagBar);
+    updateStickyBagBar();
+    syncToolbarUI();
+    renderCatalog();
+  }
+
+  // =========================================================================
+  // 3. ORDER / CHECKOUT PAGE CONTROLLER
+  // =========================================================================
+  function initOrderPage() {
+    const form = document.getElementById('checkout-form');
+    const summaryEl = document.getElementById('order-summary');
+    const quickSelect = document.getElementById('quick-add-product');
+    const quickSizes = document.getElementById('quick-add-sizes');
+    const quickColors = document.getElementById('quick-add-colors');
+    const quickQty = document.getElementById('quick-add-qty');
+    const quickBtn = document.getElementById('quick-add-btn');
+    const recentWrap = document.getElementById('recent-orders');
+    const paymentNote = document.getElementById('payment-note');
+    if (!form || !summaryEl) return;
+
+    const esc = getEsc();
+    let quickState = { productId: VELORA.PRODUCTS[0].id, size: 'M', color: VELORA.PRODUCTS[0].colors[0] };
+
+    // Populate grouped product selector (including all 27 products)
+    if (quickSelect) {
+      const groups = ['men', 'women', 'winter', 'accessories'];
+      quickSelect.innerHTML = groups.map(function (cat) {
+        const meta = VELORA.CATEGORIES[cat];
+        const opts = VELORA.PRODUCTS
+          .filter(function (p) { return p.category === cat; })
+          .map(function (p) {
+            return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' — ' + VELORA.formatPKR(p.price) + '</option>';
+          }).join('');
+        return '<optgroup label="' + esc(meta.label) + '">' + opts + '</optgroup>';
+      }).join('');
+
+      function syncQuickAddOptions() {
+        const prod = VELORA.getProductById(quickSelect.value) || VELORA.PRODUCTS[0];
+        quickState.productId = prod.id;
+        quickState.size = prod.sizes.indexOf('M') !== -1 ? 'M' : prod.sizes[0];
+        quickState.color = prod.colors[0];
+
+        if (quickSizes) {
+          quickSizes.innerHTML = prod.sizes.map(function (s) {
+            return '<button type="button" class="size-pill' + (s === quickState.size ? ' is-selected' : '') + '" data-qa-size="' + esc(s) + '">' + esc(s) + '</button>';
+          }).join('');
+        }
+
+        if (quickColors) {
+          quickColors.innerHTML = prod.colors.map(function (c) {
+            const hex = VELORA.COLOR_HEX[c] || '#333';
+            return (
+              '<button type="button" class="color-chip' + (c === quickState.color ? ' is-active' : '') + '" data-qa-color="' + esc(c) + '">' +
+              '  <i style="background:' + esc(hex) + '"></i>' + esc(c) +
+              '</button>'
+            );
+          }).join('');
+        }
+      }
+
+      quickSelect.addEventListener('change', syncQuickAddOptions);
+      syncQuickAddOptions();
+
+      if (quickSizes) {
+        quickSizes.addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-qa-size]');
+          if (!btn) return;
+          quickState.size = btn.getAttribute('data-qa-size');
+          quickSizes.querySelectorAll('[data-qa-size]').forEach(function (b) {
+            b.classList.toggle('is-selected', b === btn);
+          });
+        });
+      }
+
+      if (quickColors) {
+        quickColors.addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-qa-color]');
+          if (!btn) return;
+          quickState.color = btn.getAttribute('data-qa-color');
+          quickColors.querySelectorAll('[data-qa-color]').forEach(function (b) {
+            b.classList.toggle('is-active', b === btn);
+          });
+        });
+      }
+
+      if (quickBtn) {
+        quickBtn.addEventListener('click', function () {
+          const qty = Math.max(1, Math.min(10, parseInt(quickQty ? quickQty.value : '1', 10) || 1));
+          const added = VELORA.store.addToBag(quickState.productId, quickState.size, quickState.color, qty);
+          if (added) {
+            VELORA.ui.toast('Added ' + added.qty + ' × ' + added.product.name + ' to your order.', 'success');
+          }
+        });
+      }
+    }
+
+    function renderOrderSummary() {
+      const totals = VELORA.store.getTotals();
+      const quickPanel = document.getElementById('quick-add-details');
+      if (quickPanel && totals.count === 0) {
+        quickPanel.open = true;
+      }
+
+      if (totals.count === 0) {
+        summaryEl.innerHTML =
+          '<h3>Order Summary</h3>' +
+          '<div class="summary-empty">' +
+          '  <p>Your bag is currently empty. Add pieces from the <a href="shop.html"><u>Shop</u></a> or use the <strong>Quick Add Item</strong> selector on the left.</p>' +
+          '</div>';
+        return;
+      }
+
+      const itemsHtml = totals.items.map(function (item) {
+        return (
+          '<div class="summary-item">' +
+          '  <img src="' + esc(item.product.image) + '" alt="' + esc(item.product.name) + '">' +
+          '  <div class="summary-item-info">' +
+          '    <strong>' + esc(item.product.name) + '</strong>' +
+          '    <small>' + esc(item.size) + ' &bull; ' + esc(item.color) + '</small>' +
+          '    <div class="qty-stepper qty-xs">' +
+          '      <button type="button" data-bag-qty="-1" data-key="' + esc(item.key) + '" aria-label="Decrease">&minus;</button>' +
+          '      <span>' + item.qty + '</span>' +
+          '      <button type="button" data-bag-qty="1" data-key="' + esc(item.key) + '" aria-label="Increase">+</button>' +
+          '    </div>' +
+          '  </div>' +
+          '  <div class="summary-item-right">' +
+          '    <span>' + VELORA.formatPKR(item.lineTotal) + '</span>' +
+          '    <button type="button" class="text-remove" data-bag-remove="' + esc(item.key) + '">Remove</button>' +
+          '  </div>' +
+          '</div>'
+        );
+      }).join('');
+
+      const promoHtml = totals.promo
+        ? '<div class="promo-applied">' +
+          '  <span>Code <strong>' + esc(totals.promo.code) + '</strong> (' + esc(totals.promo.label) + ')</span>' +
+          '  <button type="button" data-promo-clear>Remove</button>' +
+          '</div>'
+        : '<div class="promo-form" id="checkout-promo-row">' +
+          '  <input type="text" id="checkout-promo-input" placeholder="Promo code (VELORA10)">' +
+          '  <button type="button" class="btn btn-sm" id="checkout-promo-apply">Apply</button>' +
+          '</div>';
+
+      summaryEl.innerHTML =
+        '<div class="summary-head"><h3>Order Summary</h3><span>' + totals.count + ' item' + (totals.count === 1 ? '' : 's') + '</span></div>' +
+        '<div class="summary-items">' + itemsHtml + '</div>' +
+        promoHtml +
+        '<div class="totals-list">' +
+        '  <div><span>Subtotal</span><span>' + VELORA.formatPKR(totals.subtotal) + '</span></div>' +
+        (totals.discount > 0
+          ? '<div class="discount-row"><span>Discount (' + esc(totals.promo.code) + ')</span><span>&minus;' + VELORA.formatPKR(totals.discount) + '</span></div>'
+          : '') +
+        '  <div><span>Shipping</span><span>' + (totals.shipping === 0 ? 'Complimentary' : VELORA.formatPKR(totals.shipping)) + '</span></div>' +
+        '  <div class="grand-total"><span>Total Payable</span><span>' + VELORA.formatPKR(totals.total) + '</span></div>' +
+        '</div>';
+    }
+
+    summaryEl.addEventListener('click', function (e) {
+      if (e.target.closest('#checkout-promo-apply')) {
+        const input = document.getElementById('checkout-promo-input');
+        const res = VELORA.store.applyPromo(input ? input.value : '');
+        VELORA.ui.toast(res.message, res.ok ? 'success' : 'error');
+      }
+    });
+
+    // Payment method contextual notes
+    const PAYMENT_NOTES = {
+      'Cash on Delivery': 'Pay in cash upon doorstep delivery. Nationwide 3–5 working days.',
+      'Raast / Bank Transfer': 'Instant Raast IBAN transfer details will be included on your confirmation receipt.',
+      'JazzCash / EasyPaisa': 'Mobile wallet verification link will be shared via SMS/WhatsApp within 30 minutes.'
+    };
+    form.querySelectorAll('input[name="payment"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        if (paymentNote) paymentNote.textContent = PAYMENT_NOTES[radio.value] || '';
+      });
+    });
+
+    // Phone normalization
+    const phoneInput = form.querySelector('input[name="phone"]');
+    if (phoneInput) {
+      phoneInput.addEventListener('blur', function () {
+        phoneInput.value = phoneInput.value.replace(/[\s-]+/g, '');
+      });
+    }
+
+    function setFieldError(name, msg) {
+      const field = form.querySelector('[name="' + name + '"]');
+      if (!field) return;
+      const label = field.closest('label');
+      if (!label) return;
+      let err = label.querySelector('.field-error');
+      if (!err) {
+        err = document.createElement('span');
+        err.className = 'field-error';
+        label.appendChild(err);
+      }
+      err.textContent = msg || '';
+      field.classList.toggle('has-error', Boolean(msg));
+    }
+
+    function validateCheckoutForm() {
+      let valid = true;
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const phone = form.phone.value.replace(/[\s-]+/g, '');
+      form.phone.value = phone;
+      const city = form.city.value;
+      const address = form.address.value.trim();
+
+      if (name.length < 3) { setFieldError('name', 'Please enter at least 3 characters.'); valid = false; }
+      else setFieldError('name', '');
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setFieldError('email', 'Enter a valid email address.'); valid = false; }
+      else setFieldError('email', '');
+
+      if (!/^03\d{9}$/.test(phone)) { setFieldError('phone', 'Use 11 digits starting with 03 (e.g. 03001234567).'); valid = false; }
+      else setFieldError('phone', '');
+
+      if (!city) { setFieldError('city', 'Please select your city.'); valid = false; }
+      else setFieldError('city', '');
+
+      if (address.length < 10) { setFieldError('address', 'Please enter your complete street & house address.'); valid = false; }
+      else setFieldError('address', '');
+
+      return valid;
+    }
+
+    function showOrderConfirmation(order) {
+      let modal = document.getElementById('order-receipt-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        modal.id = 'order-receipt-modal';
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(modal);
+      }
+
+      const rows = order.items.map(function (it) {
+        return (
+          '<tr>' +
+          '  <td>' + esc(it.name) + ' <small>(' + esc(it.size) + ', ' + esc(it.color) + ')</small></td>' +
+          '  <td>&times;' + it.qty + '</td>' +
+          '  <td style="text-align:right">' + VELORA.formatPKR(it.lineTotal) + '</td>' +
+          '</tr>'
+        );
+      }).join('');
+
+      const mailBody = [
+        'Order ID: ' + order.id,
+        'Customer: ' + order.customer.name,
+        'Phone: ' + order.customer.phone,
+        'City: ' + order.customer.city,
+        'Address: ' + order.customer.address,
+        'Payment: ' + order.payment,
+        '',
+        'Items:',
+        order.items.map(function (i) {
+          return '- ' + i.name + ' (' + i.size + ', ' + i.color + ') x' + i.qty + ' = ' + VELORA.formatPKR(i.lineTotal);
+        }).join('\n'),
+        '',
+        'Total: ' + VELORA.formatPKR(order.total),
+        order.notes ? 'Notes: ' + order.notes : ''
+      ].filter(Boolean).join('\n');
+
+      const mailHref = 'mailto:f260007@cfd.nu.edu.pk?subject=' +
+        encodeURIComponent('VELORA Order ' + order.id) +
+        '&body=' + encodeURIComponent(mailBody);
+
+      modal.innerHTML =
+        '<div class="receipt-dialog" role="dialog" aria-modal="true" aria-label="Order Confirmation Receipt">' +
+        '  <button type="button" class="icon-close qv-close" id="receipt-close-btn" aria-label="Close receipt">&times;</button>' +
+        '  <div class="receipt-head">' +
+        '    <div class="receipt-check">&#10003;</div>' +
+        '    <span class="eyebrow" style="color:#9a8460">Order Confirmed</span>' +
+        '    <h2>Thank you, ' + esc(order.customer.name.split(' ')[0]) + '</h2>' +
+        '    <p>Order Reference: <strong>' + esc(order.id) + '</strong> &bull; Est. Delivery: 3&ndash;5 working days</p>' +
+        '  </div>' +
+        '  <div class="receipt-meta">' +
+        '    <div><span>Deliver To</span><strong>' + esc(order.customer.address) + ', ' + esc(order.customer.city) + '</strong></div>' +
+        '    <div><span>Contact</span><strong>' + esc(order.customer.phone) + ' &bull; ' + esc(order.customer.email) + '</strong></div>' +
+        '    <div><span>Payment</span><strong>' + esc(order.payment) + '</strong></div>' +
+        '  </div>' +
+        '  <table class="receipt-table"><thead><tr><th>Piece</th><th>Qty</th><th style="text-align:right">Amount</th></tr></thead><tbody>' +
+        rows +
+        (order.discount > 0 ? '<tr><td colspan="2">Discount (' + esc(order.promoCode) + ')</td><td style="text-align:right">&minus;' + VELORA.formatPKR(order.discount) + '</td></tr>' : '') +
+        '<tr><td colspan="2">Express Shipping</td><td style="text-align:right">' + (order.shipping === 0 ? 'Complimentary' : VELORA.formatPKR(order.shipping)) + '</td></tr>' +
+        '<tr class="total"><td colspan="2">Total</td><td style="text-align:right">' + VELORA.formatPKR(order.total) + '</td></tr>' +
+        '  </tbody></table>' +
+        '  <div class="receipt-actions">' +
+        '    <button type="button" class="btn" id="receipt-copy-btn">Copy Summary</button>' +
+        '    <button type="button" class="btn outline-dark" id="receipt-print-btn">Print Receipt</button>' +
+        '    <a class="btn gold" href="' + mailHref + '">Send via Email</a>' +
+        '  </div>' +
+        '</div>';
+
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('overlay-open');
+
+      const closeModal = function () {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('overlay-open');
+      };
+
+      document.getElementById('receipt-close-btn')?.addEventListener('click', closeModal);
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeModal();
+      });
+      document.getElementById('receipt-copy-btn')?.addEventListener('click', function () {
+        VELORA.ui.copyText(mailBody, 'Order summary copied to clipboard.');
+      });
+      document.getElementById('receipt-print-btn')?.addEventListener('click', function () {
+        global.print();
+      });
+    }
+
+    function renderRecentOrders() {
+      if (!recentWrap) return;
+      const orders = VELORA.store.getOrders();
+      if (orders.length === 0) {
+        recentWrap.innerHTML = '';
+        return;
+      }
+
+      recentWrap.innerHTML =
+        '<div class="panel" style="margin-top:24px">' +
+        '  <h3>Recent Orders</h3>' +
+        orders.slice(0, 3).map(function (ord) {
+          const dateStr = new Date(ord.createdAt).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' });
+          return (
+            '<div class="recent-order-row">' +
+            '  <div><strong>' + esc(ord.id) + '</strong><small>' + esc(dateStr) + ' &bull; ' + ord.items.length + ' piece(s)</small></div>' +
+            '  <div class="recent-order-right"><span class="status-pill">Confirmed</span><strong>' + VELORA.formatPKR(ord.total) + '</strong></div>' +
+            '</div>'
+          );
+        }).join('') +
+        '</div>';
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const totals = VELORA.store.getTotals();
+      if (totals.count === 0) {
+        VELORA.ui.toast('Your bag is empty. Add at least one item before placing an order.', 'error');
+        const qp = document.getElementById('quick-add-details');
+        if (qp) {
+          qp.open = true;
+          qp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+
+      if (!validateCheckoutForm()) {
+        VELORA.ui.toast('Please check the highlighted form fields.', 'error');
+        return;
+      }
+
+      const paymentChecked = form.querySelector('input[name="payment"]:checked');
+      const orderId = 'VLR-2026-' + String(Math.floor(1000 + Math.random() * 9000));
+      const order = {
+        id: orderId,
+        createdAt: new Date().toISOString(),
+        customer: {
+          name: form.name.value.trim(),
+          email: form.email.value.trim(),
+          phone: form.phone.value.trim(),
+          city: form.city.value,
+          address: form.address.value.trim()
+        },
+        payment: paymentChecked ? paymentChecked.value : 'Cash on Delivery',
+        notes: form.notes ? form.notes.value.trim() : '',
+        promoCode: totals.promo ? totals.promo.code : '',
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        shipping: totals.shipping,
+        total: totals.total,
+        items: totals.items.map(function (it) {
+          return {
+            productId: it.productId,
+            name: it.product.name,
+            size: it.size,
+            color: it.color,
+            qty: it.qty,
+            lineTotal: it.lineTotal
+          };
+        })
+      };
+
+      VELORA.store.saveOrder(order);
+      VELORA.store.clearBag();
+      VELORA.store.clearPromo();
+      form.reset();
+      if (paymentNote) paymentNote.textContent = PAYMENT_NOTES['Cash on Delivery'];
+      VELORA.ui.toast('Order ' + orderId + ' confirmed!', 'success');
+      showOrderConfirmation(order);
+    });
+
+    VELORA.store.subscribe(function () {
+      renderOrderSummary();
+      renderRecentOrders();
+    });
+
+    renderOrderSummary();
+    renderRecentOrders();
+  }
+
+  // =========================================================================
+  // 4. CONTACT PAGE CONTROLLER
+  // =========================================================================
+  function initContactPage() {
+    const esc = getEsc();
+
+    // Copy-to-clipboard info cards
+    document.querySelectorAll('[data-copy-text]').forEach(function (card) {
+      card.addEventListener('click', function () {
+        const text = card.getAttribute('data-copy-text');
+        VELORA.ui.copyText(text, 'Copied ' + text + ' to clipboard.');
+      });
+    });
+
+    const msgInput = document.getElementById('contact-message');
+    const charCount = document.getElementById('contact-char-count');
+    if (msgInput && charCount) {
+      const updateCount = function () {
+        const len = msgInput.value.length;
+        charCount.textContent = len + ' / 500';
+      };
+      msgInput.addEventListener('input', updateCount);
+      updateCount();
+    }
+
+    const form = document.getElementById('contact-form');
+    const confirmBox = document.getElementById('contact-confirmation');
+    if (form && confirmBox) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = form.name.value.trim();
+        const email = form.email.value.trim();
+        const topic = form.topic ? form.topic.value : 'General Inquiry';
+        const subject = form.subject.value.trim();
+        const message = form.message.value.trim();
+
+        if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !subject || message.length < 10) {
+          VELORA.ui.toast('Please fill in all fields (message must be at least 10 characters).', 'error');
+          return;
+        }
+
+        const refId = 'INQ-' + String(Math.floor(1000 + Math.random() * 9000));
+        const mailHref = 'mailto:f260007@cfd.nu.edu.pk?subject=' +
+          encodeURIComponent('[' + refId + '] ' + topic + ': ' + subject) +
+          '&body=' + encodeURIComponent('From: ' + name + ' (' + email + ')\n\n' + message);
+
+        confirmBox.hidden = false;
+        confirmBox.innerHTML =
+          '<div class="contact-success">' +
+          '  <strong>Inquiry Received &bull; Ref ' + esc(refId) + '</strong>' +
+          '  <p>Thank you, ' + esc(name) + '. Our studio support team replies within 1 business day (Mon&ndash;Sat, 10am&ndash;8pm).</p>' +
+          '  <div class="btns" style="margin-top:12px">' +
+          '    <a class="btn btn-sm gold" href="' + mailHref + '">Open in Email App</a>' +
+          '    <button type="button" class="btn btn-sm outline-dark" id="contact-new-msg">Send Another</button>' +
+          '  </div>' +
+          '</div>';
+
+        form.hidden = true;
+        VELORA.ui.toast('Message submitted (Ref: ' + refId + ').', 'success');
+
+        document.getElementById('contact-new-msg')?.addEventListener('click', function () {
+          form.reset();
+          if (charCount) charCount.textContent = '0 / 500';
+          confirmBox.hidden = true;
+          form.hidden = false;
+        });
+      });
+    }
+  }
+
+  // =========================================================================
+  // BOOTSTRAP
+  // =========================================================================
+  document.addEventListener('DOMContentLoaded', function () {
+    const page = document.body ? document.body.dataset.page : '';
+    if (page === 'home') initHomePage();
+    else if (page === 'shop') initShopPage();
+    else if (page === 'order') initOrderPage();
+    else if (page === 'contact') initContactPage();
+  });
+})(window);
