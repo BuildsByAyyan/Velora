@@ -7,7 +7,9 @@
 <title>Home | VELORA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Sans:wght@400;500;600;700&family=Pinyon+Script&display=swap">
+<link rel="preload" as="image" href="images/editorial/hero-atmosphere.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="images/editorial/hero-coat-monolith.jpg" fetchpriority="high">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=DM+Sans:wght@400;500;600;700&family=Pinyon+Script&display=swap">
 <link rel="stylesheet" href="css/style.css">
 <script defer src="js/products.js"></script>
 <script defer src="js/store.js"></script>
@@ -33,7 +35,7 @@
 
 <!-- 1. Atmospheric Hero Stage (Text-Behind-Monolith + Nestled Floating Capsules) -->
 <section class="hero-stage">
-  <img class="hero-bg" src="images/editorial/hero-atmosphere.jpg" alt="Sunlit silk cloud horizon backdrop">
+  <img class="hero-bg" src="images/editorial/hero-atmosphere.jpg" alt="Sunlit silk cloud horizon backdrop" fetchpriority="high" decoding="async">
   <div class="hero-dissolve" aria-hidden="true"></div>
   <span class="orb orb-1" aria-hidden="true"></span>
   <span class="orb orb-2" aria-hidden="true"></span>
@@ -46,7 +48,7 @@
     </div>
 
     <div class="hero-monolith" data-quick-view="winter-coat" role="button" tabindex="0" aria-label="Inspect Signature Camel Coat">
-      <img src="images/editorial/hero-coat-monolith.jpg" alt="Tailored Camel Cashmere Coat">
+      <img src="images/editorial/hero-coat-monolith.jpg" alt="Tailored Camel Cashmere Coat" fetchpriority="high" decoding="async">
       <div class="hero-monolith-tag">
         <span>Signature Overcoat</span>
         <span>PKR 12,990</span>
@@ -54,7 +56,7 @@
     </div>
 
     <div class="hero-float-card hero-float-left" data-quick-view="acc-bag" role="button" tabindex="0">
-      <img src="images/accessories/bag.jpg" alt="VELORA Structured Fashion Bag">
+      <img src="images/accessories/bag.jpg" alt="VELORA Structured Fashion Bag" decoding="async">
       <div>
         <span>Atelier Edit</span>
         <strong>Fashion Bag</strong>
@@ -63,7 +65,7 @@
     </div>
 
     <div class="hero-float-card hero-float-right" data-quick-view="winter-jacket" role="button" tabindex="0">
-      <img src="images/winter/jacket.jpg" alt="VELORA Insulated Winter Jacket">
+      <img src="images/winter/jacket.jpg" alt="VELORA Insulated Winter Jacket" decoding="async">
       <div>
         <span>Outerwear</span>
         <strong>Winter Jacket</strong>
@@ -109,13 +111,13 @@
       <div class="deck-stage">
         <div class="editorial-deck" id="editorial-deck" role="button" tabindex="0" aria-label="Cycle editorial lookbook cards">
           <div class="deck-card" data-pos="0" data-caption="01 / 03 — Brushed Wool &amp; Raw Silk">
-            <img src="images/editorial/fabric-atelier.jpg" alt="Draped camel wool and ivory silk fabrics">
+            <img src="images/editorial/fabric-atelier.jpg" alt="Draped camel wool and ivory silk fabrics" loading="lazy" decoding="async">
           </div>
           <div class="deck-card" data-pos="1" data-caption="02 / 03 — Tailored Layering">
-            <img src="images/branding/lifestyle.jpg" alt="Camel coat and navy sweater editorial">
+            <img src="images/branding/lifestyle.jpg" alt="Camel coat and navy sweater editorial" loading="lazy" decoding="async">
           </div>
           <div class="deck-card" data-pos="2" data-caption="03 / 03 — Evening Fluidity">
-            <img src="images/banners/formal.jpg" alt="VELORA formal silhouettes">
+            <img src="images/banners/formal.jpg" alt="VELORA formal silhouettes" loading="lazy" decoding="async">
           </div>
         </div>
         <div class="deck-controls">
@@ -180,25 +182,9 @@
   </div>
 </section>
 
-<!-- 5. Sunset Architectural Pedestal & Frosted Glassmorphic OS-Window Showcase -->
-<section class="pedestal-stage" data-reveal>
-  <img class="pedestal-bg" src="images/editorial/pedestal-stage.jpg" alt="VELORA sunlit travertine and blush architectural display stage" loading="lazy">
-  <div class="pedestal-overlay" aria-hidden="true"></div>
-
-  <div class="pedestal-inner">
-    <div class="pedestal-copy">
-      <span class="eyebrow">Curated Edit &bull; Studio View</span>
-      <h2>Designed to elevate every detail.</h2>
-      <p>Browse featured studio pieces inside our interactive frosted showcase—inspect fabrics, select your size, or add straight to bag.</p>
-    </div>
-
-    <div id="glass-window-showcase"></div>
-  </div>
-</section>
-
-<!-- 6. Editorial Promo Banner -->
+<!-- 5. Editorial Promo Banner -->
 <section class="promo">
-  <img src="images/banners/sale.jpg" alt="Seasonal collection banner" loading="lazy">
+  <img src="images/banners/sale.jpg" alt="Seasonal collection banner" loading="lazy" decoding="async">
   <div data-reveal>
     <span class="eyebrow" style="color:var(--peach)">Limited time privilege</span>
     <h2>NEW SEASON. NEW STYLE. NEW YOU.</h2>

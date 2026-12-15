@@ -436,7 +436,7 @@
       const hex = VELORA.COLOR_HEX[item.color] || '#333';
       return (
         '<div class="bag-item">' +
-        '  <img src="' + esc(item.product.image) + '" alt="' + esc(item.product.name) + '" loading="lazy">' +
+        '  <img src="' + esc(item.product.image) + '" alt="' + esc(item.product.name) + '" loading="lazy" decoding="async">' +
         '  <div class="bag-item-info">' +
         '    <div class="bag-item-top">' +
         '      <h4>' + esc(item.product.name) + '</h4>' +
@@ -504,7 +504,7 @@
     body.innerHTML = items.map(function (p) {
       return (
         '<div class="bag-item">' +
-        '  <img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy">' +
+        '  <img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async">' +
         '  <div class="bag-item-info">' +
         '    <div class="bag-item-top">' +
         '      <div><span class="cat">' + esc(p.categoryLabel) + '</span><h4>' + esc(p.name) + '</h4></div>' +
@@ -550,7 +550,7 @@
     container.innerHTML = matches.slice(0, 8).map(function (p) {
       return (
         '<button type="button" class="search-item" data-quick-view="' + esc(p.id) + '">' +
-        '  <img src="' + esc(p.image) + '" alt="' + esc(p.name) + '">' +
+        '  <img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" decoding="async">' +
         '  <div class="search-item-info">' +
         '    <span class="cat">' + esc(p.categoryLabel) + '</span>' +
         '    <strong>' + esc(p.name) + '</strong>' +
@@ -599,7 +599,7 @@
     content.innerHTML =
       '<div class="qv-media">' +
       (product.badge ? '<span class="card-badge">' + esc(product.badge) + '</span>' : '') +
-      '  <div class="qv-zoom-wrap"><img src="' + esc(product.image) + '" alt="' + esc(product.name) + '"></div>' +
+      '  <div class="qv-zoom-wrap"><img src="' + esc(product.image) + '" alt="' + esc(product.name) + '" decoding="async"></div>' +
       '</div>' +
       '<div class="qv-details">' +
       '  <span class="cat">' + esc(product.categoryLabel) + '</span>' +
@@ -733,13 +733,13 @@
         : 'One Size';
 
       return (
-        '<article class="card" data-product-id="' + esc(product.id) + '" data-tilt data-reveal>' +
+        '<article class="card" data-product-id="' + esc(product.id) + '" data-reveal>' +
         '  <div class="card-media">' +
         (product.badge ? '<span class="card-badge">' + esc(product.badge) + '</span>' : '') +
         '    <button type="button" class="wish-btn' + (wished ? ' is-active' : '') + '" data-wish-toggle="' + esc(product.id) + '" aria-label="Save ' + esc(product.name) + ' to wishlist" aria-pressed="' + (wished ? 'true' : 'false') + '">' +
         (wished ? '&#9829;' : '&#9825;') +
         '    </button>' +
-        '    <img src="' + esc(product.image) + '" alt="' + esc(product.name) + ' - ' + esc(product.categoryLabel) + '" loading="lazy" data-quick-view="' + esc(product.id) + '">' +
+        '    <img src="' + esc(product.image) + '" alt="' + esc(product.name) + ' - ' + esc(product.categoryLabel) + '" loading="lazy" decoding="async" data-quick-view="' + esc(product.id) + '">' +
         '    <div class="card-hover-actions">' +
         '      <button type="button" class="card-action-btn" data-quick-view="' + esc(product.id) + '">Quick View</button>' +
         '      <button type="button" class="card-action-btn is-gold" data-quick-add="' + esc(product.id) + '">+ Quick Add</button>' +
@@ -1217,41 +1217,21 @@
       }
     });
 
-    // Desktop subtle 3D tilt on [data-tilt] cards & magnetic pull on [data-magnetic] CTAs
+    // Desktop subtle magnetic pull on [data-magnetic] CTAs (whole pixels for crisp text)
     const reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finePointer = global.matchMedia && global.matchMedia('(pointer: fine)').matches;
     if (!reduced && finePointer) {
-      let activeTilt = null;
       document.addEventListener('mousemove', function (e) {
-        const tiltEl = e.target.closest('[data-tilt]');
-        if (activeTilt && activeTilt !== tiltEl) {
-          activeTilt.style.transform = '';
-          activeTilt = null;
-        }
-        if (tiltEl) {
-          activeTilt = tiltEl;
-          const r = tiltEl.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width - 0.5;
-          const py = (e.clientY - r.top) / r.height - 0.5;
-          tiltEl.style.transform =
-            'perspective(900px) rotateX(' + (-py * 5).toFixed(2) + 'deg) rotateY(' + (px * 6).toFixed(2) + 'deg) translateY(-5px)';
-        }
-
         const magEl = e.target.closest('[data-magnetic]');
         if (magEl) {
           const mr = magEl.getBoundingClientRect();
-          const mx = (e.clientX - mr.left - mr.width / 2) * 0.14;
-          const my = (e.clientY - mr.top - mr.height / 2) * 0.14;
-          magEl.style.transform = 'translate3d(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px,0)';
+          const mx = Math.round((e.clientX - mr.left - mr.width / 2) * 0.12);
+          const my = Math.round((e.clientY - mr.top - mr.height / 2) * 0.12);
+          magEl.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
         }
       });
 
       document.addEventListener('mouseout', function (e) {
-        const tiltEl = e.target.closest('[data-tilt]');
-        if (tiltEl && !tiltEl.contains(e.relatedTarget)) {
-          tiltEl.style.transform = '';
-          if (activeTilt === tiltEl) activeTilt = null;
-        }
         const magEl = e.target.closest('[data-magnetic]');
         if (magEl && !magEl.contains(e.relatedTarget)) {
           magEl.style.transform = '';
