@@ -2,7 +2,7 @@
  * VELORA — Shared Luxury Storefront Engine
  * Handles persistent bag/wishlist/promo/order state, slide-over drawers,
  * Quick View modal, global Search overlay, toast notifications,
- * announcement bar, scroll progress, reveal observer, and footer newsletter.
+ * custom luxury selects, scroll progress, reveal observer, and footer newsletter.
  */
 (function (global) {
   'use strict';
@@ -14,7 +14,6 @@
     wishlist: 'velora_wishlist_v1',
     promo: 'velora_promo_v1',
     orders: 'velora_orders_v1',
-    announceClosed: 'velora_announce_closed_v1',
     newsletter: 'velora_newsletter_v1'
   };
 
@@ -248,16 +247,8 @@
   VELORA.store = store;
 
   // =========================================================================
-  // 2. UI ENGINE (SHELL, DRAWERS, MODALS, TOASTS, REVEAL)
+  // 2. UI ENGINE (SHELL, DRAWERS, MODALS, CUSTOM SELECTS, TOASTS, REVEAL)
   // =========================================================================
-  const ANNOUNCEMENTS = [
-    'Complimentary Express Delivery on Orders Above PKR 8,000',
-    "Autumn / Winter '26 Collection — Tailored Outerwear Now Live",
-    'Exclusive Welcome Privilege: Use Code VELORA10 for 10% Off'
-  ];
-
-  let announceIdx = 0;
-  let announceTimer = null;
   let quickViewState = { productId: null, color: '', size: '', qty: 1 };
   let revealObserver = null;
 
@@ -275,20 +266,7 @@
     progress.id = 'scroll-progress';
     document.body.prepend(progress);
 
-    // 2. Top announcement bar (unless dismissed this session)
-    if (!safeRead(global.sessionStorage, KEYS.announceClosed, false)) {
-      const bar = document.createElement('div');
-      bar.className = 'announce-bar';
-      bar.id = 'announce-bar';
-      bar.innerHTML =
-        '<button type="button" class="announce-arrow" data-announce-dir="-1" aria-label="Previous announcement">&#8249;</button>' +
-        '<p class="announce-text" id="announce-text">' + esc(ANNOUNCEMENTS[0]) + '</p>' +
-        '<button type="button" class="announce-arrow" data-announce-dir="1" aria-label="Next announcement">&#8250;</button>' +
-        '<button type="button" class="announce-close" aria-label="Dismiss announcement">&times;</button>';
-      document.body.insertBefore(bar, document.querySelector('.nav'));
-    }
-
-    // 3. Backdrop + Slide-over Bag Drawer
+    // 2. Backdrop + Slide-over Bag Drawer
     const backdrop = document.createElement('div');
     backdrop.className = 'drawer-backdrop';
     backdrop.id = 'drawer-backdrop';
@@ -809,6 +787,85 @@
       targets.forEach(function (el) {
         revealObserver.observe(el);
       });
+    },
+
+    enhanceSelects: function (root) {
+      const scope = root || document;
+      scope.querySelectorAll('select:not([data-native-select])').forEach(function (sel) {
+        if (sel.closest('.v-select')) {
+          ui.refreshSelect(sel);
+          return;
+        }
+        const wrapper = document.createElement('div');
+        wrapper.className = 'v-select';
+        sel.parentNode.insertBefore(wrapper, sel);
+        wrapper.appendChild(sel);
+        sel.classList.add('v-select-native');
+        sel.setAttribute('tabindex', '-1');
+        sel.setAttribute('aria-hidden', 'true');
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'v-select-trigger';
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+        const label = sel.getAttribute('aria-label') || '';
+        if (label) trigger.setAttribute('aria-label', label);
+
+        const menu = document.createElement('div');
+        menu.className = 'v-select-menu';
+        menu.setAttribute('role', 'listbox');
+        menu.hidden = true;
+
+        wrapper.appendChild(trigger);
+        wrapper.appendChild(menu);
+
+        sel.addEventListener('change', function () {
+          ui.refreshSelect(sel);
+        });
+
+        ui.refreshSelect(sel);
+      });
+    },
+
+    refreshSelect: function (sel) {
+      if (!sel) return;
+      const wrapper = sel.closest('.v-select');
+      if (!wrapper) return;
+      const trigger = wrapper.querySelector('.v-select-trigger');
+      const menu = wrapper.querySelector('.v-select-menu');
+      if (!trigger || !menu) return;
+
+      const selectedOpt = sel.options[sel.selectedIndex] || sel.options[0];
+      const currentText = selectedOpt ? selectedOpt.textContent : 'Select';
+      trigger.innerHTML =
+        '<span class="v-select-value">' + esc(currentText) + '</span>' +
+        '<svg class="v-select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+
+      const renderOptBtn = function (opt) {
+        const val = opt.value;
+        const selected = opt.selected;
+        return (
+          '<button type="button" class="v-select-option' + (selected ? ' is-selected' : '') +
+          '" role="option" data-v-option="' + esc(val) + '" aria-selected="' + (selected ? 'true' : 'false') + '">' +
+          '<span>' + esc(opt.textContent) + '</span>' +
+          (selected ? '<span class="v-select-check" aria-hidden="true">&#10003;</span>' : '') +
+          '</button>'
+        );
+      };
+
+      let html = '';
+      Array.from(sel.children).forEach(function (child) {
+        if (child.tagName === 'OPTGROUP') {
+          html += '<div class="v-select-group">' + esc(child.label) + '</div>';
+          Array.from(child.children).forEach(function (opt) {
+            html += renderOptBtn(opt);
+          });
+        } else if (child.tagName === 'OPTION') {
+          html += renderOptBtn(child);
+        }
+      });
+      menu.innerHTML = html;
     }
   };
 
@@ -833,15 +890,15 @@
   // =========================================================================
   // 3. GLOBAL INTERACTIONS & LIFECYCLE BINDINGS
   // =========================================================================
-  function rotateAnnouncement(dir) {
-    const textEl = document.getElementById('announce-text');
-    if (!textEl) return;
-    announceIdx = (announceIdx + dir + ANNOUNCEMENTS.length) % ANNOUNCEMENTS.length;
-    textEl.classList.add('is-fading');
-    setTimeout(function () {
-      textEl.textContent = ANNOUNCEMENTS[announceIdx];
-      textEl.classList.remove('is-fading');
-    }, 180);
+  function closeAllSelects(exceptWrapper) {
+    document.querySelectorAll('.v-select.is-open').forEach(function (ws) {
+      if (exceptWrapper && ws === exceptWrapper) return;
+      ws.classList.remove('is-open');
+      const trig = ws.querySelector('.v-select-trigger');
+      const menu = ws.querySelector('.v-select-menu');
+      if (trig) trig.setAttribute('aria-expanded', 'false');
+      if (menu) menu.hidden = true;
+    });
   }
 
   function bindGlobalEvents() {
@@ -893,17 +950,35 @@
     document.addEventListener('click', function (e) {
       const target = e.target;
 
-      // Announcement controls
-      const dirBtn = target.closest('[data-announce-dir]');
-      if (dirBtn) {
-        rotateAnnouncement(parseInt(dirBtn.getAttribute('data-announce-dir'), 10));
+      // Custom .v-select interactions
+      const vOpt = target.closest('[data-v-option]');
+      if (vOpt) {
+        const ws = vOpt.closest('.v-select');
+        const sel = ws && ws.querySelector('select.v-select-native');
+        if (sel) {
+          sel.value = vOpt.getAttribute('data-v-option');
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          ui.refreshSelect(sel);
+        }
+        closeAllSelects();
+        ws?.querySelector('.v-select-trigger')?.focus();
         return;
       }
-      if (target.closest('.announce-close')) {
-        document.getElementById('announce-bar')?.remove();
-        safeWrite(global.sessionStorage, KEYS.announceClosed, true);
-        if (announceTimer) clearInterval(announceTimer);
+
+      const vTrig = target.closest('.v-select-trigger');
+      if (vTrig) {
+        const ws = vTrig.closest('.v-select');
+        const menu = ws && ws.querySelector('.v-select-menu');
+        const willOpen = !ws.classList.contains('is-open');
+        closeAllSelects(ws);
+        ws.classList.toggle('is-open', willOpen);
+        vTrig.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (menu) menu.hidden = !willOpen;
         return;
+      }
+
+      if (!target.closest('.v-select')) {
+        closeAllSelects();
       }
 
       // Nav overlay openers
@@ -1097,12 +1172,37 @@
       }
     });
 
-    // Keyboard shortcuts: Escape closes overlays/mobile menu, Ctrl+K / '/' opens search
+    // Keyboard shortcuts: Escape closes overlays/selects/mobile menu, Ctrl+K / '/' opens search
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         closeAllOverlays();
+        closeAllSelects();
         if (menuCheck) menuCheck.checked = false;
         return;
+      }
+
+      // Keyboard navigation inside open .v-select
+      const openSelect = document.querySelector('.v-select.is-open');
+      if (openSelect && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter')) {
+        const opts = Array.from(openSelect.querySelectorAll('.v-select-option'));
+        if (opts.length) {
+          const focusedIdx = opts.indexOf(document.activeElement);
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            opts[(focusedIdx + 1) % opts.length].focus();
+            return;
+          }
+          if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            opts[(focusedIdx - 1 + opts.length) % opts.length].focus();
+            return;
+          }
+          if (e.key === 'Enter' && focusedIdx !== -1) {
+            e.preventDefault();
+            opts[focusedIdx].click();
+            return;
+          }
+        }
       }
 
       const tag = document.activeElement ? document.activeElement.tagName : '';
@@ -1116,13 +1216,6 @@
         ui.openSearch();
       }
     });
-
-    // Rotate announcement every 5s
-    if (document.getElementById('announce-bar')) {
-      announceTimer = setInterval(function () {
-        rotateAnnouncement(1);
-      }, 5000);
-    }
 
     // Desktop subtle 3D tilt on [data-tilt] cards & magnetic pull on [data-magnetic] CTAs
     const reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1171,6 +1264,7 @@
     ensureShellElements();
     bindGlobalEvents();
     renderBadges();
+    ui.enhanceSelects(document);
     ui.observeReveals(document);
   });
 })(window);

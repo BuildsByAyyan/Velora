@@ -183,12 +183,194 @@
       renderSpotlight(false);
     }
 
-    // E. "CHECKOUT our collection." 4-Column Rounded Studio Product Grid
-    const trendingGrid = document.getElementById('trending-grid');
-    if (trendingGrid) {
-      const trending = VELORA.PRODUCTS.filter(function (p) { return p.trending; });
-      trendingGrid.innerHTML = trending.map(VELORA.ui.renderProductCard).join('');
-      VELORA.ui.observeReveals(trendingGrid);
+    // E. "CHECKOUT our collection." Hanging Print Clothesline Gallery (#collection-world)
+    const world = document.getElementById('collection-world');
+    const track = document.getElementById('collection-track');
+    const clothesline = document.getElementById('collection-clothesline');
+    const barFill = document.getElementById('collection-bar-fill');
+    const prevBtn = document.getElementById('gallery-prev');
+    const nextBtn = document.getElementById('gallery-next');
+    if (world && track && clothesline) {
+      const galleryIds = [
+        'winter-coat',
+        'women-dress',
+        'winter-jacket',
+        'men-hoodie',
+        'women-coord',
+        'acc-bag',
+        'men-formal-shirt',
+        'winter-cardigan'
+      ];
+
+      const galleryItems = galleryIds.map(function (id) {
+        return VELORA.getProductById(id);
+      }).filter(Boolean);
+
+      track.innerHTML = galleryItems.map(function (p, idx) {
+        const wished = VELORA.store.isWishlisted(p.id);
+        const restTilt = idx % 2 === 0 ? -0.9 : 0.9;
+        return (
+          '<article class="print-card" data-rest-tilt="' + restTilt + '" data-idx="' + idx + '">' +
+          '  <span class="print-peg" aria-hidden="true"></span>' +
+          '  <div class="print-paper">' +
+          '    <img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' - ' + esc(p.categoryLabel) + '" loading="lazy" data-quick-view="' + esc(p.id) + '">' +
+          '    <button type="button" class="wish-btn print-wish' + (wished ? ' is-active' : '') + '" data-wish-toggle="' + esc(p.id) + '" aria-label="Save ' + esc(p.name) + ' to wishlist" aria-pressed="' + (wished ? 'true' : 'false') + '">' +
+          (wished ? '&#9829;' : '&#9825;') +
+          '    </button>' +
+          '    <div class="print-overlay">' +
+          '      <button type="button" class="print-label" data-quick-view="' + esc(p.id) + '">' +
+          '        <strong>' + esc(p.name) + '</strong>' +
+          '        <span>' + VELORA.formatPKR(p.price) + '</span>' +
+          '      </button>' +
+          '      <button type="button" class="print-bag-btn" data-quick-add="' + esc(p.id) + '">+ Bag</button>' +
+          '    </div>' +
+          '  </div>' +
+          '</article>'
+        );
+      }).join('');
+
+      const printCards = Array.from(track.querySelectorAll('.print-card'));
+      let maxTranslate = 0;
+      let lastScrollY = global.scrollY || 0;
+      let swayVel = 0;
+      let swayRaf = null;
+
+      const isDesktopPinned = function () {
+        return global.innerWidth > 740 && !reduced;
+      };
+
+      const measureRunway = function () {
+        if (!isDesktopPinned()) {
+          world.style.height = '';
+          track.style.transform = '';
+          maxTranslate = 0;
+          printCards.forEach(function (c) { c.style.transform = ''; });
+          return;
+        }
+        maxTranslate = Math.max(0, track.scrollWidth - clothesline.clientWidth);
+        world.style.height = (global.innerHeight + maxTranslate) + 'px';
+      };
+
+      const renderSwayFrame = function () {
+        swayVel *= 0.86;
+        printCards.forEach(function (card, idx) {
+          const rest = parseFloat(card.getAttribute('data-rest-tilt')) || 0;
+          const dir = idx % 2 === 0 ? 1 : -1;
+          const angle = Math.max(-4.5, Math.min(4.5, rest + swayVel * dir));
+          card.style.transform = 'rotate(' + angle.toFixed(2) + 'deg)';
+        });
+        if (Math.abs(swayVel) > 0.04) {
+          swayRaf = requestAnimationFrame(renderSwayFrame);
+        } else {
+          swayRaf = null;
+        }
+      };
+
+      const updateGalleryScroll = function () {
+        const y = global.scrollY || 0;
+        const delta = y - lastScrollY;
+        lastScrollY = y;
+
+        if (!isDesktopPinned()) {
+          if (barFill) {
+            const maxMob = Math.max(1, clothesline.scrollWidth - clothesline.clientWidth);
+            barFill.style.transform = 'scaleX(' + Math.min(1, clothesline.scrollLeft / maxMob).toFixed(3) + ')';
+          }
+          return;
+        }
+
+        const rect = world.getBoundingClientRect();
+        const totalTravel = Math.max(1, world.offsetHeight - global.innerHeight);
+        const p = Math.max(0, Math.min(1, -rect.top / totalTravel));
+        const tx = p * maxTranslate;
+
+        track.style.transform = 'translate3d(' + (-tx).toFixed(1) + 'px,0,0)';
+        if (barFill) barFill.style.transform = 'scaleX(' + p.toFixed(3) + ')';
+
+        if (rect.top <= global.innerHeight && rect.bottom >= 0 && Math.abs(delta) > 0.5) {
+          swayVel = Math.max(-3.6, Math.min(3.6, swayVel + delta * 0.065));
+          if (!swayRaf) swayRaf = requestAnimationFrame(renderSwayFrame);
+        }
+      };
+
+      // Pointer drag-to-swipe on desktop & mobile
+      let dragging = false;
+      let dragStartX = 0;
+      let dragStartScroll = 0;
+      let movedDuringDrag = false;
+
+      track.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('button')) return;
+        dragging = true;
+        movedDuringDrag = false;
+        dragStartX = e.clientX;
+        dragStartScroll = isDesktopPinned() ? global.scrollY : clothesline.scrollLeft;
+        track.classList.add('is-dragging');
+      });
+
+      global.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 6) movedDuringDrag = true;
+        if (isDesktopPinned()) {
+          global.scrollTo({ top: Math.max(0, dragStartScroll - dx * 1.4), behavior: 'auto' });
+        } else {
+          clothesline.scrollLeft = dragStartScroll - dx;
+        }
+      });
+
+      const stopDrag = function () {
+        if (!dragging) return;
+        dragging = false;
+        track.classList.remove('is-dragging');
+        if (movedDuringDrag) {
+          setTimeout(function () { movedDuringDrag = false; }, 80);
+        }
+      };
+      global.addEventListener('pointerup', stopDrag);
+      global.addEventListener('pointercancel', stopDrag);
+
+      track.addEventListener('click', function (e) {
+        if (movedDuringDrag) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      // Prev / Next arrow controls
+      const stepGallery = function (dir) {
+        if (isDesktopPinned()) {
+          const rect = world.getBoundingClientRect();
+          const worldTop = (global.scrollY || 0) + rect.top;
+          const totalTravel = Math.max(1, world.offsetHeight - global.innerHeight);
+          const targetY = Math.max(worldTop, Math.min(worldTop + totalTravel, (global.scrollY || 0) + dir * 380));
+          global.scrollTo({ top: targetY, behavior: 'smooth' });
+        } else {
+          clothesline.scrollBy({ left: dir * 290, behavior: 'smooth' });
+        }
+      };
+
+      if (prevBtn) prevBtn.addEventListener('click', function () { stepGallery(-1); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { stepGallery(1); });
+
+      clothesline.addEventListener('scroll', function () {
+        if (!isDesktopPinned() && barFill) {
+          const maxMob = Math.max(1, clothesline.scrollWidth - clothesline.clientWidth);
+          barFill.style.transform = 'scaleX(' + Math.min(1, clothesline.scrollLeft / maxMob).toFixed(3) + ')';
+        }
+      }, { passive: true });
+
+      global.addEventListener('scroll', function () {
+        requestAnimationFrame(updateGalleryScroll);
+      }, { passive: true });
+      global.addEventListener('resize', function () {
+        measureRunway();
+        updateGalleryScroll();
+      });
+
+      measureRunway();
+      updateGalleryScroll();
+      if (!reduced) renderSwayFrame();
     }
 
     // F. Sunset Pedestal & Frosted Glassmorphic OS-Window Showcase (#glass-window-showcase)
@@ -277,18 +459,8 @@
     const shopState = {
       category: initialCat,
       search: params.get('q') || '',
-      sort: 'featured',
-      color: 'all'
+      sort: 'featured'
     };
-
-    const allColors = ['all'].concat(
-      Array.from(
-        VELORA.PRODUCTS.reduce(function (set, p) {
-          p.colors.forEach(function (c) { set.add(c); });
-          return set;
-        }, new Set())
-      )
-    );
 
     const catOrder = ['all', 'men', 'women', 'winter', 'accessories'];
     const catCounts = { all: VELORA.PRODUCTS.length };
@@ -310,7 +482,7 @@
       '  </div>' +
       '  <div class="shop-controls">' +
       '    <div class="shop-search-wrap">' +
-      '      <input type="search" id="shop-search-input" value="' + esc(shopState.search) + '" placeholder="Filter by piece, fabric or color..." aria-label="Filter products">' +
+      '      <input type="search" id="shop-search-input" value="' + esc(shopState.search) + '" placeholder="Filter by piece, fabric or category..." aria-label="Filter products">' +
       '    </div>' +
       '    <select id="shop-sort-select" aria-label="Sort products">' +
       '      <option value="featured">Sort: Featured</option>' +
@@ -319,30 +491,18 @@
       '      <option value="name-asc">Name: A to Z</option>' +
       '    </select>' +
       '  </div>' +
-      '  <div class="color-filter-row" id="shop-color-filters" aria-label="Filter by color">' +
-      allColors.map(function (col) {
-        if (col === 'all') {
-          return '<button type="button" class="color-chip is-active" data-filter-color="all">All Colors</button>';
-        }
-        const hex = VELORA.COLOR_HEX[col] || '#333';
-        return (
-          '<button type="button" class="color-chip" data-filter-color="' + esc(col) + '">' +
-          '  <i style="background:' + esc(hex) + '"></i>' + esc(col) +
-          '</button>'
-        );
-      }).join('') +
-      '  </div>' +
       '  <div class="shop-status-row">' +
       '    <span id="shop-count-label"></span>' +
       '    <button type="button" class="text-link" id="shop-clear-filters" hidden>Clear All Filters</button>' +
       '  </div>' +
       '</div>';
 
+    if (VELORA.ui.enhanceSelects) VELORA.ui.enhanceSelects(toolbar);
+
     function getFilteredProducts() {
       const q = shopState.search.trim().toLowerCase();
       let list = VELORA.PRODUCTS.filter(function (p) {
         if (shopState.category !== 'all' && p.category !== shopState.category) return false;
-        if (shopState.color !== 'all' && p.colors.indexOf(shopState.color) === -1) return false;
         if (q) {
           const hay = (p.name + ' ' + p.categoryLabel + ' ' + p.description + ' ' + p.fabric + ' ' + p.colors.join(' ')).toLowerCase();
           if (hay.indexOf(q) === -1) return false;
@@ -364,7 +524,7 @@
       const filtered = getFilteredProducts();
       const countLabel = document.getElementById('shop-count-label');
       const clearBtn = document.getElementById('shop-clear-filters');
-      const hasFilters = shopState.category !== 'all' || shopState.search.trim() !== '' || shopState.sort !== 'featured' || shopState.color !== 'all';
+      const hasFilters = shopState.category !== 'all' || shopState.search.trim() !== '' || shopState.sort !== 'featured';
 
       if (countLabel) {
         countLabel.textContent = 'Showing ' + filtered.length + ' of ' + VELORA.PRODUCTS.length + ' pieces';
@@ -377,7 +537,7 @@
         catalog.innerHTML =
           '<section class="wrap"><div class="empty-catalog">' +
           '  <h3>No matching pieces found</h3>' +
-          '  <p>Try clearing a color or search filter to explore the full collection.</p>' +
+          '  <p>Try clearing a search filter to explore the full collection.</p>' +
           '  <button type="button" class="btn" id="empty-reset-btn">Reset Filters</button>' +
           '</div></section>';
         return;
@@ -386,7 +546,6 @@
       const isDefaultGroupedView =
         shopState.category === 'all' &&
         shopState.sort === 'featured' &&
-        shopState.color === 'all' &&
         shopState.search.trim() === '';
 
       if (isDefaultGroupedView) {
@@ -422,20 +581,19 @@
         tab.classList.toggle('is-active', active);
         tab.setAttribute('aria-selected', active ? 'true' : 'false');
       });
-      toolbar.querySelectorAll('.color-chip').forEach(function (chip) {
-        chip.classList.toggle('is-active', chip.getAttribute('data-filter-color') === shopState.color);
-      });
       const searchEl = document.getElementById('shop-search-input');
       if (searchEl && searchEl.value !== shopState.search) searchEl.value = shopState.search;
       const sortEl = document.getElementById('shop-sort-select');
-      if (sortEl) sortEl.value = shopState.sort;
+      if (sortEl) {
+        sortEl.value = shopState.sort;
+        if (VELORA.ui.refreshSelect) VELORA.ui.refreshSelect(sortEl);
+      }
     }
 
     function resetFilters() {
       shopState.category = 'all';
       shopState.search = '';
       shopState.sort = 'featured';
-      shopState.color = 'all';
       if (global.location.hash) {
         history.replaceState(null, '', global.location.pathname + global.location.search);
       }
@@ -448,14 +606,6 @@
       const tab = e.target.closest('[data-cat]');
       if (tab) {
         shopState.category = tab.getAttribute('data-cat');
-        syncToolbarUI();
-        renderCatalog();
-        return;
-      }
-
-      const colorBtn = e.target.closest('[data-filter-color]');
-      if (colorBtn) {
-        shopState.color = colorBtn.getAttribute('data-filter-color');
         syncToolbarUI();
         renderCatalog();
         return;
@@ -584,6 +734,7 @@
 
       quickSelect.addEventListener('change', syncQuickAddOptions);
       syncQuickAddOptions();
+      if (VELORA.ui.enhanceSelects) VELORA.ui.enhanceSelects(form);
 
       if (quickSizes) {
         quickSizes.addEventListener('click', function (e) {
@@ -786,7 +937,7 @@
         order.notes ? 'Notes: ' + order.notes : ''
       ].filter(Boolean).join('\n');
 
-      const mailHref = 'mailto:f260007@cfd.nu.edu.pk?subject=' +
+      const mailHref = 'mailto:veloraofficial@gmail.com?subject=' +
         encodeURIComponent('VELORA Order ' + order.id) +
         '&body=' + encodeURIComponent(mailBody);
 
@@ -915,6 +1066,7 @@
       VELORA.store.clearBag();
       VELORA.store.clearPromo();
       form.reset();
+      if (VELORA.ui.refreshSelect && form.city) VELORA.ui.refreshSelect(form.city);
       if (paymentNote) paymentNote.textContent = PAYMENT_NOTES['Cash on Delivery'];
       VELORA.ui.toast('Order ' + orderId + ' confirmed!', 'success');
       showOrderConfirmation(order);
@@ -957,6 +1109,7 @@
     const form = document.getElementById('contact-form');
     const confirmBox = document.getElementById('contact-confirmation');
     if (form && confirmBox) {
+      if (VELORA.ui.enhanceSelects) VELORA.ui.enhanceSelects(form);
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         const name = form.name.value.trim();
@@ -971,7 +1124,7 @@
         }
 
         const refId = 'INQ-' + String(Math.floor(1000 + Math.random() * 9000));
-        const mailHref = 'mailto:f260007@cfd.nu.edu.pk?subject=' +
+        const mailHref = 'mailto:veloraofficial@gmail.com?subject=' +
           encodeURIComponent('[' + refId + '] ' + topic + ': ' + subject) +
           '&body=' + encodeURIComponent('From: ' + name + ' (' + email + ')\n\n' + message);
 
