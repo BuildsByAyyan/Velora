@@ -19,26 +19,67 @@
     const reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finePointer = global.matchMedia && global.matchMedia('(pointer: fine)').matches;
 
-    // A. Hero Mouse & Scroll Depth Parallax
+    // A. Hero Mouse & Scroll Depth Parallax (direct GPU transforms, zero CSS var reflow)
     const heroStage = document.querySelector('.hero-stage');
     if (heroStage && !reduced) {
+      const heroBg = heroStage.querySelector('.hero-bg');
+      const heroBehind = heroStage.querySelector('.hero-display-behind');
+      const heroMonolith = heroStage.querySelector('.hero-monolith');
+      const orb1 = heroStage.querySelector('.orb-1');
+      const orb2 = heroStage.querySelector('.orb-2');
+      const orb3 = heroStage.querySelector('.orb-3');
+      const floatLeft = heroStage.querySelector('.hero-float-left');
+      const floatRight = heroStage.querySelector('.hero-float-right');
+
       let targetMx = 0;
       let targetMy = 0;
       let curMx = 0;
       let curMy = 0;
+      let scrollP = 0;
       let rafId = null;
+      let heroScrollTicking = false;
+      let heroVisible = true;
+      let heroTop = 0;
+      let heroHeight = Math.max(1, heroStage.offsetHeight);
+
+      const measureHero = function () {
+        heroTop = Math.round(heroStage.getBoundingClientRect().top + (global.scrollY || 0));
+        heroHeight = Math.max(1, heroStage.offsetHeight);
+      };
+
+      const applyHeroTransforms = function () {
+        if (heroBg) {
+          heroBg.style.transform =
+            'scale(1.05) translate3d(' + (curMx * -10).toFixed(2) + 'px,' + (scrollP * 55).toFixed(2) + 'px,0)';
+        }
+        if (heroBehind) {
+          heroBehind.style.transform = 'translate3d(0,' + (scrollP * -36).toFixed(2) + 'px,0)';
+        }
+        if (heroMonolith) {
+          heroMonolith.style.transform =
+            'translate3d(' + (curMx * -12).toFixed(2) + 'px,' + (scrollP * 34).toFixed(2) + 'px,0)';
+        }
+        if (orb1) orb1.style.transform = 'translate3d(' + (curMx * 26).toFixed(2) + 'px,' + (curMy * 22).toFixed(2) + 'px,0)';
+        if (orb2) orb2.style.transform = 'translate3d(' + (curMx * -22).toFixed(2) + 'px,' + (curMy * 18).toFixed(2) + 'px,0)';
+        if (orb3) orb3.style.transform = 'translate3d(' + (curMx * 18).toFixed(2) + 'px,' + (curMy * -20).toFixed(2) + 'px,0)';
+        if (floatLeft) floatLeft.style.translate = Math.round(curMx * 14) + 'px ' + Math.round(curMy * 12) + 'px';
+        if (floatRight) floatRight.style.translate = Math.round(curMx * -14) + 'px ' + Math.round(curMy * -10) + 'px';
+      };
 
       const updateScrollProgress = function () {
-        const rect = heroStage.getBoundingClientRect();
-        const progress = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height)));
-        heroStage.style.setProperty('--scroll-p', progress.toFixed(3));
+        heroScrollTicking = false;
+        const y = global.scrollY || 0;
+        if (!heroVisible && y > heroTop + heroHeight + 120) return;
+        const nextP = Math.max(0, Math.min(1, (y - heroTop) / heroHeight));
+        if (Math.abs(nextP - scrollP) < 0.001) return;
+        scrollP = nextP;
+        applyHeroTransforms();
       };
 
       const tickParallax = function () {
         curMx += (targetMx - curMx) * 0.1;
         curMy += (targetMy - curMy) * 0.1;
-        heroStage.style.setProperty('--mx', curMx.toFixed(3));
-        heroStage.style.setProperty('--my', curMy.toFixed(3));
+        applyHeroTransforms();
         if (Math.abs(targetMx - curMx) > 0.002 || Math.abs(targetMy - curMy) > 0.002) {
           rafId = requestAnimationFrame(tickParallax);
         } else {
@@ -46,14 +87,28 @@
         }
       };
 
+      if (typeof IntersectionObserver !== 'undefined') {
+        new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            heroVisible = entry.isIntersecting;
+            heroStage.classList.toggle('is-offscreen', !heroVisible);
+          });
+        }, { threshold: 0 }).observe(heroStage);
+      }
+
       if (finePointer) {
+        let stageRect = null;
+        heroStage.addEventListener('mouseenter', function () {
+          stageRect = heroStage.getBoundingClientRect();
+        });
         heroStage.addEventListener('mousemove', function (e) {
-          const r = heroStage.getBoundingClientRect();
-          targetMx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-          targetMy = ((e.clientY - r.top) / r.height - 0.5) * 2;
+          if (!stageRect) stageRect = heroStage.getBoundingClientRect();
+          targetMx = ((e.clientX - stageRect.left) / stageRect.width - 0.5) * 2;
+          targetMy = ((e.clientY - stageRect.top) / stageRect.height - 0.5) * 2;
           if (!rafId) rafId = requestAnimationFrame(tickParallax);
         });
         heroStage.addEventListener('mouseleave', function () {
+          stageRect = null;
           targetMx = 0;
           targetMy = 0;
           if (!rafId) rafId = requestAnimationFrame(tickParallax);
@@ -61,34 +116,58 @@
       }
 
       global.addEventListener('scroll', function () {
+        if (heroScrollTicking) return;
+        heroScrollTicking = true;
         requestAnimationFrame(updateScrollProgress);
       }, { passive: true });
+      global.addEventListener('resize', function () {
+        measureHero();
+        updateScrollProgress();
+      });
+      measureHero();
       updateScrollProgress();
     }
 
-    // Adaptive Liquid Glass Navbar (shifts to smoked obsidian glass over dark sections)
+    // Adaptive Liquid Glass Navbar (cached section bounds, zero layout reads during scroll)
     const navEl = document.querySelector('.nav');
     const darkSections = ['#collection-world', '.promo', 'footer'].map(function (sel) {
       return document.querySelector(sel);
     }).filter(Boolean);
+    let recalcDarkBounds = function () {};
     if (navEl && darkSections.length) {
+      let darkBounds = [];
+      let lastOverDark = null;
       let navTicking = false;
+
       const syncHomeNavTheme = function () {
         navTicking = false;
-        const navMidY = 44;
-        const overDark = darkSections.some(function (sec) {
-          const r = sec.getBoundingClientRect();
-          return r.top <= navMidY && r.bottom >= navMidY;
+        const probeY = (global.scrollY || 0) + 44;
+        const overDark = darkBounds.some(function (b) {
+          return probeY >= b.top && probeY <= b.bottom;
         });
-        navEl.classList.toggle('is-over-dark', overDark);
+        if (overDark !== lastOverDark) {
+          lastOverDark = overDark;
+          navEl.classList.toggle('is-over-dark', overDark);
+        }
       };
+
+      recalcDarkBounds = function () {
+        const sy = global.scrollY || 0;
+        darkBounds = darkSections.map(function (sec) {
+          const r = sec.getBoundingClientRect();
+          return { top: r.top + sy, bottom: r.bottom + sy };
+        });
+        syncHomeNavTheme();
+      };
+
       global.addEventListener('scroll', function () {
         if (navTicking) return;
         navTicking = true;
         requestAnimationFrame(syncHomeNavTheme);
       }, { passive: true });
-      global.addEventListener('resize', syncHomeNavTheme);
-      syncHomeNavTheme();
+      global.addEventListener('resize', recalcDarkBounds);
+      global.addEventListener('load', recalcDarkBounds);
+      recalcDarkBounds();
     }
 
     // B. Philosophy Drawer Toggle ("Our Philosophy" circular pill CTA)
@@ -253,20 +332,28 @@
 
       const printCards = Array.from(track.querySelectorAll('.print-card'));
       let maxTranslate = 0;
+      let worldTop = 0;
+      let totalTravel = 1;
+      let winH = global.innerHeight || 900;
       let lastScrollY = global.scrollY || 0;
       let swayVel = 0;
       let swayRaf = null;
+      let galleryTicking = false;
 
       const isDesktopPinned = function () {
         return global.innerWidth > 740 && !reduced;
       };
 
       const measureRunway = function () {
+        winH = global.innerHeight || 900;
         if (!isDesktopPinned()) {
           world.style.height = '';
           track.style.transform = '';
           maxTranslate = 0;
+          totalTravel = 1;
+          worldTop = Math.round(world.getBoundingClientRect().top + (global.scrollY || 0));
           printCards.forEach(function (c) { c.style.transform = ''; });
+          recalcDarkBounds();
           return;
         }
         const lastCard = printCards[printCards.length - 1];
@@ -276,7 +363,10 @@
           ? Math.ceil(lastCard.offsetLeft + lastCard.offsetWidth + padRight)
           : track.scrollWidth;
         maxTranslate = Math.max(0, exactTrackEnd - clothesline.clientWidth);
-        world.style.height = (global.innerHeight + maxTranslate) + 'px';
+        world.style.height = (winH + maxTranslate) + 'px';
+        worldTop = Math.round(world.getBoundingClientRect().top + (global.scrollY || 0));
+        totalTravel = Math.max(1, world.offsetHeight - winH);
+        recalcDarkBounds();
       };
 
       const renderSwayFrame = function () {
@@ -296,6 +386,7 @@
       };
 
       const updateGalleryScroll = function () {
+        galleryTicking = false;
         const y = global.scrollY || 0;
         const delta = y - lastScrollY;
         lastScrollY = y;
@@ -308,15 +399,13 @@
           return;
         }
 
-        const rect = world.getBoundingClientRect();
-        const totalTravel = Math.max(1, world.offsetHeight - global.innerHeight);
-        const p = Math.max(0, Math.min(1, -rect.top / totalTravel));
+        const p = Math.max(0, Math.min(1, (y - worldTop) / totalTravel));
         const tx = Math.max(0, Math.min(maxTranslate, Math.round(p * maxTranslate)));
 
         track.style.transform = 'translate3d(' + (-tx) + 'px,0,0)';
         if (barFill) barFill.style.transform = 'scaleX(' + p.toFixed(3) + ')';
 
-        if (rect.top <= global.innerHeight && rect.bottom >= 0 && Math.abs(delta) > 0.5) {
+        if (y >= worldTop - winH && y <= worldTop + totalTravel + winH && Math.abs(delta) > 0.5) {
           swayVel = Math.max(-3.6, Math.min(3.6, swayVel + delta * 0.065));
           if (!swayRaf) swayRaf = requestAnimationFrame(renderSwayFrame);
         }
@@ -374,6 +463,8 @@
       }, { passive: true });
 
       global.addEventListener('scroll', function () {
+        if (galleryTicking) return;
+        galleryTicking = true;
         requestAnimationFrame(updateGalleryScroll);
       }, { passive: true });
       global.addEventListener('resize', function () {
@@ -401,36 +492,12 @@
   // =========================================================================
   function initShopPage() {
     const toolbar = document.getElementById('shop-toolbar');
+    const dock = document.getElementById('shop-dock');
+    const sentinel = document.getElementById('shop-dock-sentinel');
+    const navEl = document.querySelector('.nav');
     const catalog = document.getElementById('shop-catalog');
     const stickyBar = document.getElementById('sticky-bag-bar');
     if (!toolbar || !catalog) return;
-
-    // Dock VELORA nav and Shop toolbar into one unified floating oval capsule when scrolled
-    const pagehead = document.querySelector('.pagehead');
-    if (pagehead) {
-      let dockTicking = false;
-      let isDocked = false;
-      const syncShopDock = function () {
-        dockTicking = false;
-        const mobile = global.innerWidth <= 740;
-        const dockLine = mobile ? 54 : 60; // pagehead.bottom where toolbar touches nav (dockY - marginTop + 2)
-        const bottom = pagehead.getBoundingClientRect().bottom;
-        if (!isDocked && bottom <= dockLine) {
-          isDocked = true;
-          document.body.classList.add('is-shop-docked');
-        } else if (isDocked && bottom > dockLine + 34) {
-          isDocked = false;
-          document.body.classList.remove('is-shop-docked');
-        }
-      };
-      global.addEventListener('scroll', function () {
-        if (dockTicking) return;
-        dockTicking = true;
-        requestAnimationFrame(syncShopDock);
-      }, { passive: true });
-      global.addEventListener('resize', syncShopDock);
-      syncShopDock();
-    }
 
     const esc = getEsc();
 
@@ -451,27 +518,34 @@
       catCounts[c] = VELORA.PRODUCTS.filter(function (p) { return p.category === c; }).length;
     });
 
-    toolbar.innerHTML =
-      '<div class="shop-toolbar-inner">' +
-      '  <div class="cat-tabs" role="tablist" aria-label="Product categories">' +
-      catOrder.map(function (c) {
+    const catTabsMarkup = function () {
+      return catOrder.map(function (c) {
         const meta = VELORA.CATEGORIES[c];
         return (
           '<button type="button" role="tab" class="cat-tab' + (shopState.category === c ? ' is-active' : '') +
           '" data-cat="' + esc(c) + '" aria-selected="' + (shopState.category === c ? 'true' : 'false') + '">' +
           esc(meta.label) + ' <span>' + catCounts[c] + '</span></button>'
         );
-      }).join('') +
+      }).join('');
+    };
+
+    const sortOptionsMarkup =
+      '<option value="featured">Sort: Featured</option>' +
+      '<option value="price-asc">Price: Low to High</option>' +
+      '<option value="price-desc">Price: High to Low</option>' +
+      '<option value="name-asc">Name: A to Z</option>';
+
+    toolbar.innerHTML =
+      '<div class="shop-toolbar-inner">' +
+      '  <div class="cat-tabs" role="tablist" aria-label="Product categories">' +
+      catTabsMarkup() +
       '  </div>' +
       '  <div class="shop-controls">' +
       '    <div class="shop-search-wrap">' +
       '      <input type="search" id="shop-search-input" value="' + esc(shopState.search) + '" placeholder="Filter by piece, fabric or category..." aria-label="Filter products">' +
       '    </div>' +
       '    <select id="shop-sort-select" aria-label="Sort products">' +
-      '      <option value="featured">Sort: Featured</option>' +
-      '      <option value="price-asc">Price: Low to High</option>' +
-      '      <option value="price-desc">Price: High to Low</option>' +
-      '      <option value="name-asc">Name: A to Z</option>' +
+      sortOptionsMarkup +
       '    </select>' +
       '  </div>' +
       '  <div class="shop-status-row">' +
@@ -481,6 +555,70 @@
       '</div>';
 
     if (VELORA.ui.enhanceSelects) VELORA.ui.enhanceSelects(toolbar);
+
+    if (dock) {
+      dock.innerHTML =
+        '<div class="shop-dock-inner">' +
+        '  <div class="cat-tabs" role="tablist" aria-label="Product categories">' +
+        catTabsMarkup() +
+        '  </div>' +
+        '  <div class="shop-dock-controls">' +
+        '    <select id="shop-dock-sort-select" aria-label="Sort products">' +
+        sortOptionsMarkup +
+        '    </select>' +
+        '  </div>' +
+        '</div>';
+      if (VELORA.ui.enhanceSelects) VELORA.ui.enhanceSelects(dock);
+    }
+
+    // Zero-reflow IntersectionObserver handoff between inline toolbar and fixed floating oval dock
+    if (dock && sentinel && typeof IntersectionObserver !== 'undefined') {
+      let dockObserver = null;
+      let isDocked = false;
+      let currentMobile = global.innerWidth <= 740;
+
+      const closeSelectsIn = function (root) {
+        if (!root) return;
+        root.querySelectorAll('.v-select.is-open').forEach(function (ws) {
+          ws.classList.remove('is-open');
+          const trig = ws.querySelector('.v-select-trigger');
+          const menu = ws.querySelector('.v-select-menu');
+          if (trig) trig.setAttribute('aria-expanded', 'false');
+          if (menu) menu.hidden = true;
+        });
+      };
+
+      const setDocked = function (next) {
+        if (next === isDocked) return;
+        isDocked = next;
+        if (navEl) navEl.classList.toggle('is-docked', isDocked);
+        toolbar.classList.toggle('is-handed-off', isDocked);
+        dock.classList.toggle('is-open', isDocked);
+        dock.setAttribute('aria-hidden', isDocked ? 'false' : 'true');
+        if ('inert' in dock) dock.inert = !isDocked;
+        closeSelectsIn(isDocked ? toolbar : dock);
+      };
+
+      const bindDockObserver = function () {
+        if (dockObserver) dockObserver.disconnect();
+        const dockY = currentMobile ? 62 : 74;
+        dockObserver = new IntersectionObserver(function (entries) {
+          const entry = entries[0];
+          if (!entry) return;
+          setDocked(!entry.isIntersecting && entry.boundingClientRect.top < dockY);
+        }, { rootMargin: '-' + dockY + 'px 0px 0px 0px', threshold: 0 });
+        dockObserver.observe(sentinel);
+      };
+
+      bindDockObserver();
+      global.addEventListener('resize', function () {
+        const nextMobile = global.innerWidth <= 740;
+        if (nextMobile !== currentMobile) {
+          currentMobile = nextMobile;
+          bindDockObserver();
+        }
+      });
+    }
 
     function getFilteredProducts() {
       const q = shopState.search.trim().toLowerCase();
@@ -533,15 +671,19 @@
 
       if (isDefaultGroupedView) {
         const groups = ['men', 'women', 'winter', 'accessories'];
+        let cardOffset = 0;
         catalog.innerHTML = groups.map(function (cat, idx) {
           const meta = VELORA.CATEGORIES[cat];
           const items = filtered.filter(function (p) { return p.category === cat; });
           const altClass = idx % 2 === 1 ? ' alt' : '';
+          const cardsHtml = items.map(function (p) {
+            return VELORA.ui.renderProductCard(p, cardOffset++);
+          }).join('');
           return (
             '<section class="wrap' + altClass + '" id="' + esc(cat) + '">' +
             '  <h2>' + esc(meta.label) + '</h2>' +
             '  <p class="sub">' + esc(meta.subtitle) + ' &bull; ' + items.length + ' styles</p>' +
-            '  <div class="grid">' + items.map(VELORA.ui.renderProductCard).join('') + '</div>' +
+            '  <div class="grid">' + cardsHtml + '</div>' +
             '</section>'
           );
         }).join('');
@@ -551,7 +693,7 @@
           '<section class="wrap">' +
           '  <h2>' + esc(meta.label) + '</h2>' +
           '  <p class="sub">' + esc(meta.subtitle) + '</p>' +
-          '  <div class="grid">' + filtered.map(VELORA.ui.renderProductCard).join('') + '</div>' +
+          '  <div class="grid">' + filtered.map(function (p, idx) { return VELORA.ui.renderProductCard(p, idx); }).join('') + '</div>' +
           '</section>';
       }
 
@@ -559,18 +701,23 @@
     }
 
     function syncToolbarUI() {
-      toolbar.querySelectorAll('.cat-tab').forEach(function (tab) {
-        const active = tab.getAttribute('data-cat') === shopState.category;
-        tab.classList.toggle('is-active', active);
-        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      [toolbar, dock].forEach(function (root) {
+        if (!root) return;
+        root.querySelectorAll('.cat-tab').forEach(function (tab) {
+          const active = tab.getAttribute('data-cat') === shopState.category;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
       });
       const searchEl = document.getElementById('shop-search-input');
       if (searchEl && searchEl.value !== shopState.search) searchEl.value = shopState.search;
-      const sortEl = document.getElementById('shop-sort-select');
-      if (sortEl) {
-        sortEl.value = shopState.sort;
-        if (VELORA.ui.refreshSelect) VELORA.ui.refreshSelect(sortEl);
-      }
+      ['shop-sort-select', 'shop-dock-sort-select'].forEach(function (sid) {
+        const sortEl = document.getElementById(sid);
+        if (sortEl) {
+          sortEl.value = shopState.sort;
+          if (VELORA.ui.refreshSelect) VELORA.ui.refreshSelect(sortEl);
+        }
+      });
     }
 
     function resetFilters() {
@@ -584,8 +731,8 @@
       renderCatalog();
     }
 
-    // Toolbar interactions
-    toolbar.addEventListener('click', function (e) {
+    // Toolbar & floating dock interactions
+    const handleBarClick = function (e) {
       const tab = e.target.closest('[data-cat]');
       if (tab) {
         shopState.category = tab.getAttribute('data-cat');
@@ -597,7 +744,9 @@
       if (e.target.closest('#shop-clear-filters')) {
         resetFilters();
       }
-    });
+    };
+    toolbar.addEventListener('click', handleBarClick);
+    if (dock) dock.addEventListener('click', handleBarClick);
 
     catalog.addEventListener('click', function (e) {
       if (e.target.closest('#empty-reset-btn')) resetFilters();
@@ -615,13 +764,16 @@
       });
     }
 
-    const sortSelect = document.getElementById('shop-sort-select');
-    if (sortSelect) {
-      sortSelect.addEventListener('change', function () {
-        shopState.sort = sortSelect.value;
-        renderCatalog();
-      });
-    }
+    ['shop-sort-select', 'shop-dock-sort-select'].forEach(function (sid) {
+      const sortEl = document.getElementById(sid);
+      if (sortEl) {
+        sortEl.addEventListener('change', function () {
+          shopState.sort = sortEl.value;
+          syncToolbarUI();
+          renderCatalog();
+        });
+      }
+    });
 
     global.addEventListener('hashchange', function () {
       const next = (global.location.hash || '').replace('#', '').toLowerCase();
