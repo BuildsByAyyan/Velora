@@ -309,7 +309,7 @@
     searchOverlay.innerHTML =
       '<div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search VELORA collection">' +
       '  <div class="search-bar">' +
-      '    <span class="search-icon" aria-hidden="true">&#128269;</span>' +
+      '    <span class="search-icon" aria-hidden="true"><svg class="nav-svg-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.65" y2="16.65"></line></svg></span>' +
       '    <input type="search" id="global-search-input" placeholder="Search coats, hoodies, linen, camel, accessories..." autocomplete="off">' +
       '    <kbd class="kbd-hint">ESC</kbd>' +
       '    <button type="button" class="icon-close" data-close-overlay aria-label="Close search">&times;</button>' +
