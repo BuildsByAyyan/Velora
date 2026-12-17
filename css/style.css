@@ -901,6 +901,39 @@ body.is-shop-docked .shop-toolbar{
 .cat-tab.is-active span{color:var(--peach);opacity:1}
 .shop-controls{display:grid;grid-template-columns:1fr 230px;gap:12px}
 .shop-controls input,.shop-controls select{padding:10px 14px;background:#fff;border:1px solid rgba(35,20,26,.14);border-radius:999px}
+body.is-shop-docked .shop-toolbar-inner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:8px var(--gutter);
+}
+body.is-shop-docked .cat-tabs{
+  flex:1;
+  min-width:0;
+  flex-wrap:nowrap;
+  overflow-x:auto;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  gap:6px;
+}
+body.is-shop-docked .cat-tabs::-webkit-scrollbar{display:none}
+body.is-shop-docked .cat-tab{
+  padding:6px 13px;
+  font-size:.72rem;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+body.is-shop-docked .shop-controls{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-shrink:0;
+}
+body.is-shop-docked .shop-search-wrap{display:none}
+body.is-shop-docked .shop-controls .v-select{width:185px}
+body.is-shop-docked .shop-controls .v-select-trigger{padding:6px 13px;font-size:.78rem}
+body.is-shop-docked .shop-status-row{display:none}
 .color-filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .color-chip{background:#fff;border:1px solid rgba(35,20,26,.14);padding:5px 12px;border-radius:999px;font-size:.75rem;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:.2s}
 .color-chip i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-block}
@@ -1582,7 +1615,7 @@ footer .social a:hover{background:var(--peach);color:#161114;border-color:var(--
     width:calc(100% - 16px);
     margin:10px auto 0;
     padding:6px 12px;
-    min-height:54px;
+    min-height:52px;
     grid-template-columns:auto 1fr;
   }
   .logo{justify-self:start;font-size:1.18rem;letter-spacing:.2em}
@@ -1629,8 +1662,6 @@ footer .social a:hover{background:var(--peach);color:#161114;border-color:var(--
   .print-card{width:min(80vw,310px);scroll-snap-align:center}
   .w-foot{padding:0 16px}
 
-  body.is-shop-docked .nav{padding:6px 14px;min-height:54px}
-  body.is-shop-docked .shop-toolbar{top:54px}
   .wrap{padding:52px 16px}
   .philosophy-section,.split-showcase{padding:60px 0}
   .phil-pillars,.pay-cards,.quick-add-top{grid-template-columns:1fr}
@@ -1646,7 +1677,18 @@ footer .social a:hover{background:var(--peach);color:#161114;border-color:var(--
   .card-mobile-actions{display:block}
   .panel{padding:20px}
   .shop-toolbar{top:64px}
-  .shop-toolbar-inner{padding:12px 16px}
+  .shop-toolbar-inner{padding:10px 14px;gap:10px}
+  .cat-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:6px}
+  .cat-tabs::-webkit-scrollbar{display:none}
+  .cat-tab{white-space:nowrap;flex-shrink:0;padding:6px 12px;font-size:.7rem}
+  body.is-shop-docked .nav{padding:6px 12px;min-height:52px}
+  body.is-shop-docked .shop-toolbar{top:52px}
+  body.is-shop-docked .shop-toolbar-inner{display:flex;padding:7px 12px;gap:8px}
+  body.is-shop-docked .cat-tab{padding:5px 11px;font-size:.68rem;gap:5px}
+  body.is-shop-docked .shop-controls{display:flex;width:auto}
+  body.is-shop-docked .shop-controls .v-select{width:116px}
+  body.is-shop-docked .shop-controls .v-select-trigger{padding:5px 10px;font-size:.72rem;gap:4px}
+  body.is-shop-docked .shop-controls .v-select-menu{left:auto;right:0;min-width:190px}
   .sticky-bag-bar{bottom:10px;border-radius:20px}
   .sticky-bag-inner{padding:10px 14px}
   .back-to-top{bottom:80px;left:14px}

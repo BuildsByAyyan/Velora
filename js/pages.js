@@ -384,11 +384,18 @@
     const pagehead = document.querySelector('.pagehead');
     if (pagehead) {
       let dockTicking = false;
+      let isDocked = false;
       const syncShopDock = function () {
         dockTicking = false;
-        const navH = global.innerWidth <= 740 ? 54 : 60;
-        const docked = pagehead.getBoundingClientRect().bottom <= navH + 8;
-        document.body.classList.toggle('is-shop-docked', docked);
+        const navH = global.innerWidth <= 740 ? 52 : 60;
+        const bottom = pagehead.getBoundingClientRect().bottom;
+        if (!isDocked && bottom <= navH + 2) {
+          isDocked = true;
+          document.body.classList.add('is-shop-docked');
+        } else if (isDocked && bottom > navH + 38) {
+          isDocked = false;
+          document.body.classList.remove('is-shop-docked');
+        }
       };
       global.addEventListener('scroll', function () {
         if (dockTicking) return;
