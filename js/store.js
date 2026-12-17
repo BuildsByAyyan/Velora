@@ -953,7 +953,7 @@
         const pct = docH > 0 ? Math.min(100, (scrollY / docH) * 100) : 0;
 
         const bar = document.getElementById('scroll-progress');
-        if (bar) bar.style.width = pct.toFixed(2) + '%';
+        if (bar) bar.style.transform = 'scaleX(' + (pct / 100).toFixed(4) + ')';
 
         const nav = document.querySelector('.nav');
         if (nav) nav.classList.toggle('scrolled', scrollY > 24);

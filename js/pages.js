@@ -66,6 +66,31 @@
       updateScrollProgress();
     }
 
+    // Adaptive Liquid Glass Navbar (shifts to smoked obsidian glass over dark sections)
+    const navEl = document.querySelector('.nav');
+    const darkSections = ['#collection-world', '.promo', 'footer'].map(function (sel) {
+      return document.querySelector(sel);
+    }).filter(Boolean);
+    if (navEl && darkSections.length) {
+      let navTicking = false;
+      const syncHomeNavTheme = function () {
+        navTicking = false;
+        const navMidY = 44;
+        const overDark = darkSections.some(function (sec) {
+          const r = sec.getBoundingClientRect();
+          return r.top <= navMidY && r.bottom >= navMidY;
+        });
+        navEl.classList.toggle('is-over-dark', overDark);
+      };
+      global.addEventListener('scroll', function () {
+        if (navTicking) return;
+        navTicking = true;
+        requestAnimationFrame(syncHomeNavTheme);
+      }, { passive: true });
+      global.addEventListener('resize', syncHomeNavTheme);
+      syncHomeNavTheme();
+    }
+
     // B. Philosophy Drawer Toggle ("Our Philosophy" circular pill CTA)
     const philToggle = document.getElementById('philosophy-toggle');
     const philDrawer = document.getElementById('philosophy-drawer');
@@ -380,19 +405,20 @@
     const stickyBar = document.getElementById('sticky-bag-bar');
     if (!toolbar || !catalog) return;
 
-    // Dock VELORA nav and Shop toolbar seamlessly together when scrolled down
+    // Dock VELORA nav and Shop toolbar into one unified floating oval capsule when scrolled
     const pagehead = document.querySelector('.pagehead');
     if (pagehead) {
       let dockTicking = false;
       let isDocked = false;
       const syncShopDock = function () {
         dockTicking = false;
-        const navH = global.innerWidth <= 740 ? 52 : 60;
+        const mobile = global.innerWidth <= 740;
+        const dockLine = mobile ? 54 : 60; // pagehead.bottom where toolbar touches nav (dockY - marginTop + 2)
         const bottom = pagehead.getBoundingClientRect().bottom;
-        if (!isDocked && bottom <= navH + 2) {
+        if (!isDocked && bottom <= dockLine) {
           isDocked = true;
           document.body.classList.add('is-shop-docked');
-        } else if (isDocked && bottom > navH + 38) {
+        } else if (isDocked && bottom > dockLine + 34) {
           isDocked = false;
           document.body.classList.remove('is-shop-docked');
         }
