@@ -171,6 +171,7 @@
     }
 
     // B. Philosophy Drawer Toggle ("Our Philosophy" circular pill CTA)
+    let recalcHomeGeometry = function () {};
     const philToggle = document.getElementById('philosophy-toggle');
     const philDrawer = document.getElementById('philosophy-drawer');
     if (philToggle && philDrawer) {
@@ -179,8 +180,19 @@
         philDrawer.hidden = isOpen;
         philToggle.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
         philToggle.classList.toggle('is-open', !isOpen);
+        requestAnimationFrame(recalcHomeGeometry);
       });
     }
+
+    // Keyboard activation (Enter / Space) on interactive Hero cards
+    document.querySelectorAll('.hero-monolith, .hero-float-card').forEach(function (el) {
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          el.click();
+        }
+      });
+    });
 
     // C. Interactive Stacked Editorial Lookbook Deck (#editorial-deck)
     const deck = document.getElementById('editorial-deck');
@@ -208,6 +220,12 @@
       };
 
       deck.addEventListener('click', cycleDeck);
+      deck.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          cycleDeck();
+        }
+      });
       if (deckNextBtn) {
         deckNextBtn.addEventListener('click', function (e) {
           e.stopPropagation();
@@ -245,7 +263,7 @@
             '<div class="spotlight-card">' +
             '  <div class="spotlight-media" data-quick-view="' + esc(p.id) + '">' +
             (p.badge ? '<span class="card-badge">' + esc(p.badge) + '</span>' : '') +
-            '    <img src="' + esc(p.image) + '" alt="' + esc(p.name) + '">' +
+            '    <img src="' + esc(p.image) + '" width="900" height="1125" alt="' + esc(p.name) + '" decoding="async">' +
             '  </div>' +
             '  <div class="spotlight-info">' +
             '    <span class="cat">' + esc(p.categoryLabel) + '</span>' +
@@ -316,7 +334,7 @@
           '<article class="print-card" data-idx="' + idx + '">' +
           '  <span class="print-peg" aria-hidden="true"></span>' +
           '  <div class="print-paper">' +
-          '    <img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' - ' + esc(p.categoryLabel) + '" loading="lazy" decoding="async" data-quick-view="' + esc(p.id) + '">' +
+          '    <img src="' + esc(p.image) + '" width="900" height="1125" alt="' + esc(p.name) + ' - ' + esc(p.categoryLabel) + '" loading="lazy" decoding="async" data-quick-view="' + esc(p.id) + '">' +
           '    <button type="button" class="wish-btn print-wish' + (wished ? ' is-active' : '') + '" data-wish-toggle="' + esc(p.id) + '" aria-label="Save ' + esc(p.name) + ' to wishlist" aria-pressed="' + (wished ? 'true' : 'false') + '">' +
           (wished ? '&#9829;' : '&#9825;') +
           '    </button>' +
@@ -469,23 +487,29 @@
         galleryTicking = true;
         requestAnimationFrame(updateGalleryScroll);
       }, { passive: true });
-      global.addEventListener('resize', function () {
+      recalcHomeGeometry = function () {
         measureRunway();
         updateGalleryScroll();
-      });
-      global.addEventListener('load', function () {
-        measureRunway();
-        updateGalleryScroll();
-      });
+      };
+      let resizeTimer = null;
+      const debouncedRecalc = function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(recalcHomeGeometry, 120);
+      };
+      global.addEventListener('resize', debouncedRecalc);
+      if (typeof ResizeObserver !== 'undefined' && document.body) {
+        let roTimer = null;
+        new ResizeObserver(function () {
+          clearTimeout(roTimer);
+          roTimer = setTimeout(recalcHomeGeometry, 100);
+        }).observe(document.body);
+      }
+      global.addEventListener('load', recalcHomeGeometry);
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(function () {
-          measureRunway();
-          updateGalleryScroll();
-        });
+        document.fonts.ready.then(recalcHomeGeometry);
       }
 
-      measureRunway();
-      updateGalleryScroll();
+      recalcHomeGeometry();
     }
   }
 
@@ -740,6 +764,10 @@
         shopState.category = tab.getAttribute('data-cat');
         syncToolbarUI();
         renderCatalog();
+        if (dock && dock.classList.contains('is-open')) {
+          const targetY = Math.max(0, toolbar.offsetTop - (global.innerWidth <= 740 ? 62 : 74));
+          global.scrollTo({ top: targetY, behavior: 'smooth' });
+        }
         return;
       }
 
@@ -1145,18 +1173,20 @@
 
       modal.classList.add('is-open');
       modal.setAttribute('aria-hidden', 'false');
+      document.documentElement.classList.add('overlay-open');
       document.body.classList.add('overlay-open');
 
       const closeModal = function () {
         modal.classList.remove('is-open');
         modal.setAttribute('aria-hidden', 'true');
+        document.documentElement.classList.remove('overlay-open');
         document.body.classList.remove('overlay-open');
       };
 
       document.getElementById('receipt-close-btn')?.addEventListener('click', closeModal);
-      modal.addEventListener('click', function (e) {
+      modal.onclick = function (e) {
         if (e.target === modal) closeModal();
-      });
+      };
       document.getElementById('receipt-copy-btn')?.addEventListener('click', function () {
         VELORA.ui.copyText(mailBody, 'Order summary copied to clipboard.');
       });

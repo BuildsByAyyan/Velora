@@ -45,15 +45,19 @@
 
   VELORA.esc = esc;
 
+  function safeArray(val) {
+    return Array.isArray(val) ? val : [];
+  }
+
   // =========================================================================
   // 1. PERSISTENT STATE & PUB/SUB STORE
   // =========================================================================
   const listeners = new Set();
   let state = {
-    bag: safeRead(global.localStorage, KEYS.bag, []),
-    wishlist: safeRead(global.localStorage, KEYS.wishlist, []),
-    promoCode: safeRead(global.sessionStorage, KEYS.promo, ''),
-    orders: safeRead(global.localStorage, KEYS.orders, [])
+    bag: safeArray(safeRead(global.localStorage, KEYS.bag, [])),
+    wishlist: safeArray(safeRead(global.localStorage, KEYS.wishlist, [])),
+    promoCode: String(safeRead(global.sessionStorage, KEYS.promo, '') || ''),
+    orders: safeArray(safeRead(global.localStorage, KEYS.orders, []))
   };
 
   function emit(reason) {
@@ -357,6 +361,7 @@
         el.setAttribute('aria-hidden', 'true');
       }
     });
+    document.documentElement.classList.remove('overlay-open');
     document.body.classList.remove('overlay-open');
   }
 
@@ -369,6 +374,7 @@
     }
     el.classList.add('is-open');
     el.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('overlay-open');
     document.body.classList.add('overlay-open');
   }
 
@@ -757,7 +763,7 @@
         '    <button type="button" class="wish-btn' + (wished ? ' is-active' : '') + '" data-wish-toggle="' + esc(product.id) + '" aria-label="Save ' + esc(product.name) + ' to wishlist" aria-pressed="' + (wished ? 'true' : 'false') + '">' +
         (wished ? '&#9829;' : '&#9825;') +
         '    </button>' +
-        '    <img src="' + esc(product.image) + '" alt="' + esc(product.name) + ' - ' + esc(product.categoryLabel) + '" ' + imgAttrs + ' data-quick-view="' + esc(product.id) + '">' +
+        '    <img src="' + esc(product.image) + '" width="900" height="1125" alt="' + esc(product.name) + ' - ' + esc(product.categoryLabel) + '" ' + imgAttrs + ' data-quick-view="' + esc(product.id) + '">' +
         '    <div class="card-hover-actions">' +
         '      <button type="button" class="card-action-btn" data-quick-view="' + esc(product.id) + '">Quick View</button>' +
         '      <button type="button" class="card-action-btn is-gold" data-quick-add="' + esc(product.id) + '">+ Quick Add</button>' +
@@ -944,6 +950,29 @@
         renderWishlistDrawer();
       }
     });
+
+    // Cross-tab storage sync for Bag, Wishlist & Orders
+    global.addEventListener('storage', function (e) {
+      if (e.key === KEYS.bag) {
+        state.bag = safeArray(safeRead(global.localStorage, KEYS.bag, []));
+        emit('bag');
+      } else if (e.key === KEYS.wishlist) {
+        state.wishlist = safeArray(safeRead(global.localStorage, KEYS.wishlist, []));
+        emit('wishlist');
+      } else if (e.key === KEYS.orders) {
+        state.orders = safeArray(safeRead(global.localStorage, KEYS.orders, []));
+        emit('orders');
+      }
+    });
+
+    // Graceful fallback if an image ever fails to load
+    document.addEventListener('error', function (e) {
+      const target = e.target;
+      if (target && target.tagName === 'IMG' && !target.dataset.imgFallback) {
+        target.dataset.imgFallback = '1';
+        target.style.opacity = '0';
+      }
+    }, true);
 
     // Scroll effects (rAF throttled, zero layout reads during scroll)
     const bar = document.getElementById('scroll-progress');
