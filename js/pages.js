@@ -220,7 +220,7 @@
     // D. Split-Color Garment Spotlight Switcher (#split-spotlight)
     const spotlight = document.getElementById('split-spotlight');
     if (spotlight) {
-      const spotlightIds = ['winter-coat', 'women-dress', 'winter-jacket', 'women-coord'];
+      const spotlightIds = ['winter-coat', 'women-trench', 'men-blazer', 'winter-puffer'];
       const pillsWrap = document.getElementById('spotlight-pills');
       const cardStage = document.getElementById('spotlight-stage');
       let activeId = spotlightIds[0];
@@ -295,13 +295,15 @@
     if (world && track && clothesline) {
       const galleryIds = [
         'winter-coat',
-        'women-dress',
-        'winter-jacket',
-        'men-hoodie',
-        'women-coord',
+        'women-trench',
+        'men-blazer',
+        'women-silk-blouse',
+        'winter-puffer',
         'acc-bag',
-        'men-formal-shirt',
-        'winter-cardigan'
+        'women-coord',
+        'acc-watch',
+        'men-linen-shirt',
+        'winter-shawl'
       ];
 
       const galleryItems = galleryIds.map(function (id) {
@@ -830,7 +832,7 @@
     const esc = getEsc();
     let quickState = { productId: VELORA.PRODUCTS[0].id, size: 'M', color: VELORA.PRODUCTS[0].colors[0] };
 
-    // Populate grouped product selector (including all 27 products)
+    // Populate grouped product selector (including all 35 products)
     if (quickSelect) {
       const groups = ['men', 'women', 'winter', 'accessories'];
       quickSelect.innerHTML = groups.map(function (cat) {
